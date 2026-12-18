@@ -1,0 +1,601 @@
+"""Standalone CI test suite for `frontier-fc-bridges` (5 Lean v4.36.0 bridge modules + 253-family census).
+
+Runs 100% offline in clean Ubuntu CI under both `pytest` and `python3 -m unittest` without
+requiring external repository checkouts:
+1. Parser and typed provenance graph unit tests (including balanced-parenthesis URLs such as `CAT(0)`).
+2. Synthetic end-to-end fixture tests covering all 4 scope buckets (`MISSING_COMPARATOR_LINK`,
+   `EXPLICIT_PROOF_PATH_DIVERGENCE`, `PARTIAL_PREPRINT_COVERAGE`, `FULL_STATED_SCOPE`), all 4
+   evidence categories (`EXACT_IDENTIFIER`, `EXPLICIT_MARKDOWN_LINK`, `NORMALIZED_STEM_CANDIDATE`,
+   `UNRESOLVED`), and `--scout-dir` / `--verify-committed` CLI execution.
+3. Conservation-law and byte-for-byte Markdown rendering parity checks on the committed
+   `census/openai_math_census_summary.json` and `census/OPENAI_MATH_253_FAMILY_CENSUS_REPORT.md`.
+4. Static kernel-hygiene audits across all 5 `.lean` bridge modules (`0` `sorry`, `0` `admit`,
+   `0` custom `axiom`, `0` `native_decide`, targeted `public import Mathlib.*` headers, `0`
+   `Complex.log` calls in `OpenAISchanuelConditional.lean`, and exact `bridges.sha256` parity).
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+from typing import Any, Dict, Tuple
+import unittest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+CENSUS_DIR = REPO_ROOT / "census"
+sys.path.insert(0, str(CENSUS_DIR))
+
+import openai_math_spec_census as census  # noqa: E402
+
+
+EXPECTED_BRIDGE_MODULES: Tuple[str, ...] = (
+    "AnthropicComplexityBridge.lean",
+    "AnthropicISPBridge.lean",
+    "AnthropicZeta23Bridge.lean",
+    "OpenAISchanuelAndZetaBridge.lean",
+    "OpenAISchanuelConditional.lean",
+)
+
+SUMMARY_JSON_PATH = CENSUS_DIR / "openai_math_census_summary.json"
+REPORT_MD_PATH = CENSUS_DIR / "OPENAI_MATH_253_FAMILY_CENSUS_REPORT.md"
+CENSUS_SCRIPT_PATH = CENSUS_DIR / "openai_math_spec_census.py"
+AUDIT_MD_PATH = REPO_ROOT / "FRONTIER_LABS_SPECIFICATION_AUDIT_DEC2026.md"
+README_MD_PATH = REPO_ROOT / "README.md"
+BRIDGES_SHA256_PATH = REPO_ROOT / "bridges.sha256"
+
+
+def _strip_lean_comments(src: str) -> str:
+    no_block = re.sub(r"/-.*?-/", "", src, flags=re.DOTALL)
+    code_lines = [
+        ln.split("--", 1)[0]
+        for ln in no_block.splitlines()
+        if not ln.strip().startswith("#print axioms")
+    ]
+    return "\n".join(code_lines)
+
+
+class TestFrontierCensusAndBridges(unittest.TestCase):
+    summary: Dict[str, Any]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        assert SUMMARY_JSON_PATH.is_file(), f"Missing committed summary JSON: {SUMMARY_JSON_PATH}"
+        cls.summary = json.loads(SUMMARY_JSON_PATH.read_text(encoding="utf-8"))
+
+    # ------------------------------------------------------------------
+    # 1. Parser & Typed Provenance Primitive Unit Tests
+    # ------------------------------------------------------------------
+
+    def test_parse_markdown_links_handles_balanced_parentheses_in_url(self) -> None:
+        md = (
+            "- [Sharp integral fillings in $\\mathrm{CAT}(0)$ spaces]"
+            "(../../preprints/Sharp-integral-fillings-in-CAT(0)-spaces-September-23-2026/paper.pdf)\n"
+            "- [Nested [bracket] label](../ComparatorChallenges/SharpCAT0Filling.lean#L10-L20)"
+        )
+        links = census.parse_markdown_links(md)
+        self.assertEqual(len(links), 2)
+        self.assertEqual(
+            links[0][1],
+            "../../preprints/Sharp-integral-fillings-in-CAT(0)-spaces-September-23-2026/paper.pdf",
+        )
+        self.assertEqual(
+            census.extract_preprint_slug(links[0][1]),
+            "Sharp-integral-fillings-in-CAT(0)-spaces-September-23-2026",
+        )
+        self.assertEqual(
+            links[1],
+            ("Nested [bracket] label", "../ComparatorChallenges/SharpCAT0Filling.lean#L10-L20"),
+        )
+        self.assertEqual(census.extract_comparator_relpath(links[1][1]), "SharpCAT0Filling.lean")
+
+    def test_parse_markdown_links_handles_non_paper_pdf_filenames_and_github_urls(self) -> None:
+        md = (
+            "- [A](../../preprints/Slug-One/final.pdf)\n"
+            "- [B](../../preprints/Slug-Two/manuscript.pdf)\n"
+            "- [C](https://github.com/openai/math/blob/main/preprints/Slug-Three/paper.pdf)\n"
+        )
+        links = census.parse_markdown_links(md)
+        slugs = [census.extract_preprint_slug(u) for _, u in links]
+        self.assertEqual(slugs, ["Slug-One", "Slug-Two", "Slug-Three"])
+
+    def test_provenance_edge_rejects_invalid_evidence_category(self) -> None:
+        with self.assertRaisesRegex(ValueError, "Invalid evidence_category"):
+            census.ProvenanceEdge(
+                source="Document::001.md",
+                target="Preprint::Foo",
+                edge_type="Document->Preprint",
+                evidence_category="FUZZY_GUESS",
+                evidence_detail="invalid",
+            )
+
+    def test_camel_tokens_and_suffix_stripping_handle_conjecture_variants(self) -> None:
+        self.assertEqual(
+            census.strip_stem_suffixes("BealConjecture"),
+            census.strip_stem_suffixes("Beal"),
+        )
+        self.assertEqual(
+            census.strip_stem_suffixes("Brennanconjecture"),
+            census.strip_stem_suffixes("Brennan"),
+        )
+        self.assertEqual(
+            census.camel_tokens("ForcedNavierStokesComputation"),
+            ("forced", "navier", "stokes", "computation"),
+        )
+        self.assertEqual(census.camel_tokens("EffectiveABC"), ("effective", "abc"))
+
+    # ------------------------------------------------------------------
+    # 2. Synthetic End-to-End Fixture & Standalone CLI Tests
+    # ------------------------------------------------------------------
+
+    def test_synthetic_census_covers_all_four_scope_buckets_and_all_four_evidence_categories(
+        self,
+    ) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tmp_root = Path(td)
+            docs_dir = tmp_root / "openai_math" / "lean_docs"
+            docs_dir.mkdir(parents=True)
+
+            (docs_dir / "001.md").write_text(
+                "# Synthetic Full Scope\n\n"
+                "- [Paper A](../../preprints/Paper-A/paper.pdf)\n\n"
+                "## Scope\n\nLean proves the main theorem of Paper A in full.\n\n"
+                "## Comparator links\n\n"
+                "| Result | Comparator statement |\n| --- | --- |\n"
+                "| Main | [Schanuel.lean](../ComparatorChallenges/Schanuel.lean) |\n",
+                encoding="utf-8",
+            )
+            (docs_dir / "002.md").write_text(
+                "# Synthetic Divergent Proof\n\n"
+                "- [Beal Paper](../../preprints/Beal-Paper/paper.pdf)\n"
+                "- [Companion B](../../preprints/Companion-B/paper.pdf)\n"
+                "- [Companion C](../../preprints/Companion-C/paper.pdf)\n\n"
+                "## Scope\n\n"
+                "The Lean proof of Beal's conjecture differs from the proof in the first paper, "
+                "and the formalization does not cover the main results of the other two papers.\n\n"
+                "## Comparator links\n\n"
+                "| Result | Comparator statement |\n| --- | --- |\n"
+                "| Beal | [Beal.lean](../ComparatorChallenges/Beal.lean) |\n",
+                encoding="utf-8",
+            )
+            (docs_dir / "003.md").write_text(
+                "# Synthetic Partial Multi-Paper\n\n"
+                "- [Tensor Foundations](../../preprints/Tensor-Foundations/paper.pdf)\n"
+                "- [Zeta Application](../../preprints/Zeta-Application/main.pdf)\n\n"
+                "## Scope\n\n"
+                "Lean proves the zeta application. The Comparator statements do not cover the "
+                "papers' tensor foundations.\n\n"
+                "## Comparator links\n\n"
+                "| Result | Comparator statement |\n| --- | --- |\n"
+                "| Zeta | [CustomZetaWidget.lean](../ComparatorChallenges/CustomZetaWidget.lean) |\n",
+                encoding="utf-8",
+            )
+            (docs_dir / "004.md").write_text(
+                "# Synthetic Missing Link\n\n"
+                "- [Ghost Paper](../../preprints/Ghost-Paper/paper.pdf)\n\n"
+                "## Scope\n\nLean proves the ghost statement.\n\n"
+                "## Comparator links\n\n"
+                "| Result | Comparator statement |\n| --- | --- |\n"
+                "| Ghost | [NonExistentTarget.lean](../ComparatorChallenges/NonExistentTarget.lean) |\n",
+                encoding="utf-8",
+            )
+
+            oai_json = tmp_root / "openai_math_tree.json"
+            fc_json = tmp_root / "fc_tree.json"
+            jsp_json = tmp_root / "jsp_tree.json"
+            oai_json.write_text(
+                json.dumps(
+                    {
+                        "sha": "1" * 40,
+                        "truncated": False,
+                        "tree": [
+                            {"path": "lean/ComparatorChallenges/Schanuel.lean", "type": "blob"},
+                            {"path": "lean/ComparatorChallenges/Beal.lean", "type": "blob"},
+                            {"path": "lean/ComparatorChallenges/CustomZetaWidget.lean", "type": "blob"},
+                            {"path": "lean/ComparatorChallenges/OrphanChallenge.lean", "type": "blob"},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            fc_json.write_text(
+                json.dumps(
+                    {
+                        "sha": "2" * 40,
+                        "truncated": False,
+                        "tree": [
+                            {"path": "FormalConjectures/Wikipedia/Schanuel.lean", "type": "blob"},
+                            {"path": "FormalConjectures/Wikipedia/BealConjecture.lean", "type": "blob"},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            jsp_json.write_text(
+                json.dumps(
+                    {
+                        "sha": "3" * 40,
+                        "truncated": False,
+                        "tree": [{"path": "problems/mathdb-pilot.json", "type": "blob"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            res = census.run_openai_math_census(
+                docs_dir, oai_json, fc_json, jsp_json, round2_dir=None
+            )
+            by_id = {f["doc_id"]: f for f in res["families"]}
+            self.assertEqual(by_id["001.md"]["scope_classification"], "FULL_STATED_SCOPE")
+            self.assertEqual(
+                by_id["002.md"]["scope_classification"], "EXPLICIT_PROOF_PATH_DIVERGENCE"
+            )
+            self.assertEqual(by_id["002.md"]["uncovered_preprint_count"], 2)
+            self.assertEqual(by_id["003.md"]["scope_classification"], "PARTIAL_PREPRINT_COVERAGE")
+            self.assertEqual(by_id["003.md"]["uncovered_preprint_count"], 1)
+            self.assertEqual(by_id["004.md"]["scope_classification"], "MISSING_COMPARATOR_LINK")
+            self.assertEqual(
+                res["snapshot_counts"]["orphan_comparator_target_names"], ["OrphanChallenge.lean"]
+            )
+            ev_totals = res["provenance_graph_summary"]["evidence_category_totals"]
+            for cat in census.EVIDENCE_CATEGORIES:
+                self.assertGreaterEqual(ev_totals[cat], 1)
+
+            # Verify `--scout-dir` CLI execution against synthetic directory
+            out_json = tmp_root / "out_summary.json"
+            out_md = tmp_root / "out_report.md"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(CENSUS_SCRIPT_PATH),
+                    "--scout-dir",
+                    str(tmp_root),
+                    "--output-json",
+                    str(out_json),
+                    "--output-report-md",
+                    str(out_md),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            verified = census.verify_committed_census_artifacts(out_json, out_md)
+            self.assertEqual(verified["snapshot_counts"]["formalized_family_docs"], 4)
+
+    def test_cli_help_and_default_offline_verification_succeed(self) -> None:
+        help_proc = subprocess.run(
+            [sys.executable, str(CENSUS_SCRIPT_PATH), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(help_proc.returncode, 0, msg=help_proc.stderr)
+        self.assertIn("--scout-dir", help_proc.stdout)
+        self.assertIn("--verify-committed", help_proc.stdout)
+
+        verify_proc = subprocess.run(
+            [sys.executable, str(CENSUS_SCRIPT_PATH), "--verify-committed"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(verify_proc.returncode, 0, msg=verify_proc.stderr)
+        self.assertIn("Verified committed census artifacts: 253 docs", verify_proc.stdout)
+
+    # ------------------------------------------------------------------
+    # 3. Committed 253-Family Census JSON & Markdown Parity Tests
+    # ------------------------------------------------------------------
+
+    def test_committed_snapshot_sha256_digests_are_valid_hex64(self) -> None:
+        dig = self.summary["snapshot_digests"]
+        hex64 = re.compile(r"^[0-9a-f]{64}$")
+        for key in (
+            "openai_math_tree_json_sha256",
+            "fc_tree_json_sha256",
+            "jsp_tree_json_sha256",
+            "openai_lean_docs_manifest_sha256",
+        ):
+            self.assertRegex(dig[key], hex64)
+
+    def test_committed_scope_classifications_partition_all_253_formalized_families(self) -> None:
+        n_docs = self.summary["snapshot_counts"]["formalized_family_docs"]
+        self.assertEqual(n_docs, 253)
+        self.assertEqual(len(self.summary["families"]), n_docs)
+        sc_counts = self.summary["scope_classification_counts"]
+        self.assertEqual(set(sc_counts.keys()), set(census.SCOPE_CLASSIFICATIONS))
+        self.assertEqual(sum(sc_counts.values()), n_docs)
+        self.assertEqual(sc_counts["EXPLICIT_PROOF_PATH_DIVERGENCE"], 2)
+        self.assertEqual(sc_counts["PARTIAL_PREPRINT_COVERAGE"], 36)
+        self.assertEqual(sc_counts["FULL_STATED_SCOPE"], 215)
+        self.assertEqual(sc_counts["MISSING_COMPARATOR_LINK"], 0)
+
+    def test_committed_comparator_717_file_decomposition_conservation_law(self) -> None:
+        cnt = self.summary["snapshot_counts"]
+        self.assertEqual(cnt["comparator_challenge_lean_files_total"], 717)
+        self.assertEqual(cnt["comparator_top_level_lean_files"], 457)
+        self.assertEqual(cnt["comparator_subdir_lean_files"], 260)
+        self.assertEqual(
+            cnt["comparator_top_level_lean_files"] + cnt["comparator_subdir_lean_files"],
+            cnt["comparator_challenge_lean_files_total"],
+        )
+        self.assertEqual(
+            cnt["comparator_targets_linked_from_docs"]
+            + cnt["orphan_comparator_targets_unlinked_in_docs"],
+            cnt["comparator_logical_challenge_targets"],
+        )
+        self.assertEqual(
+            cnt["orphan_comparator_target_names"],
+            ["MatrixFields.lean", "SmoothPoincareClearing.lean", "YamabeFamily.lean"],
+        )
+
+    def test_committed_preprint_coverage_conservation_laws(self) -> None:
+        pca = self.summary["preprint_coverage_accounting"]
+        self.assertEqual(
+            pca["edge_level_covered_preprints"]
+            + pca["edge_level_partially_covered_preprints"]
+            + pca["edge_level_uncovered_companion_preprints"],
+            pca["unique_doc_preprint_edges"],
+        )
+        self.assertEqual(
+            pca["unique_covered_preprints"]
+            + pca["unique_partially_covered_preprints"]
+            + pca["unique_uncovered_companion_preprints"],
+            pca["unique_preprints_across_formalized_families"],
+        )
+        self.assertEqual(pca["unique_uncovered_companion_preprints"], 12)
+
+    def test_every_provenance_edge_has_valid_evidence_category(self) -> None:
+        edges = self.summary["provenance_edges"]
+        self.assertEqual(len(edges), self.summary["provenance_graph_summary"]["total_edges"])
+        for edge in edges:
+            self.assertIn(edge["evidence_category"], census.EVIDENCE_CATEGORIES)
+            self.assertIn("::", edge["source"])
+            self.assertIn("::", edge["target"])
+
+    def test_explicit_proof_path_divergence_captures_381_and_385_verbatim(self) -> None:
+        div_fams = {
+            f["doc_id"]: f
+            for f in self.summary["families"]
+            if f["scope_classification"] == "EXPLICIT_PROOF_PATH_DIVERGENCE"
+        }
+        self.assertEqual(set(div_fams.keys()), {"381.md", "385.md"})
+        self.assertTrue(
+            any(
+                "differs from the arguments in the accompanying papers" in q
+                for q in div_fams["381.md"]["proof_divergence_quotes"]
+            )
+        )
+        self.assertTrue(
+            any(
+                "differs from the proof in the first paper" in q
+                for q in div_fams["385.md"]["proof_divergence_quotes"]
+            )
+        )
+
+    def test_family_382_and_385_uncovered_companion_preprints_extracted(self) -> None:
+        by_id = {f["doc_id"]: f for f in self.summary["families"]}
+        f382_uncov = {
+            p["slug"]
+            for p in by_id["382.md"]["preprints"]
+            if p["coverage_status"] == "UNCOVERED_COMPANION_PREPRINT"
+        }
+        self.assertIn(
+            "The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026", f382_uncov
+        )
+        self.assertIn(
+            "Adelic-comparison-for-tensors-and-Hodge-filtrations-December-11-2026", f382_uncov
+        )
+
+        f385_uncov = {
+            p["slug"]
+            for p in by_id["385.md"]["preprints"]
+            if p["coverage_status"] == "UNCOVERED_COMPANION_PREPRINT"
+        }
+        self.assertIn(
+            "The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026",
+            f385_uncov,
+        )
+        self.assertEqual(by_id["385.md"]["uncovered_preprint_count"], 3)
+
+    def test_family_337_parenthesized_cat0_preprint_slug_preserved(self) -> None:
+        by_id = {f["doc_id"]: f for f in self.summary["families"]}
+        slugs_337 = [p["slug"] for p in by_id["337.md"]["preprints"]]
+        self.assertEqual(
+            slugs_337, ["Sharp-integral-fillings-in-CAT(0)-spaces-September-23-2026"]
+        )
+
+    def test_formal_conjectures_exact_and_stem_bridges_present(self) -> None:
+        fc_edges = [
+            e
+            for e in self.summary["provenance_edges"]
+            if e["edge_type"] == "ComparatorChallenge->FormalConjectureCandidate"
+        ]
+        exact_pairs = {
+            (e["source"], e["target"])
+            for e in fc_edges
+            if e["evidence_category"] == "EXACT_IDENTIFIER"
+        }
+        stem_pairs = {
+            (e["source"], e["target"])
+            for e in fc_edges
+            if e["evidence_category"] == "NORMALIZED_STEM_CANDIDATE"
+        }
+        self.assertIn(
+            (
+                "ComparatorChallenge::Schanuel.lean",
+                "FormalConjectureCandidate::FormalConjectures/Wikipedia/Schanuel.lean",
+            ),
+            exact_pairs,
+        )
+        self.assertIn(
+            (
+                "ComparatorChallenge::AlgebraicIndependenceEPi.lean",
+                "FormalConjectureCandidate::FormalConjectures/Wikipedia/Irrational.lean",
+            ),
+            exact_pairs,
+        )
+        self.assertIn(
+            (
+                "ComparatorChallenge::FourExponentials.lean",
+                "FormalConjectureCandidate::FormalConjectures/Wikipedia/Exponentials.lean",
+            ),
+            exact_pairs,
+        )
+        self.assertIn(
+            (
+                "ComparatorChallenge::Beal.lean",
+                "FormalConjectureCandidate::FormalConjectures/Wikipedia/BealConjecture.lean",
+            ),
+            stem_pairs,
+        )
+
+    def test_census_markdown_report_byte_for_byte_parity_with_committed_json(self) -> None:
+        self.assertTrue(REPORT_MD_PATH.is_file())
+        committed_md = REPORT_MD_PATH.read_text(encoding="utf-8")
+        rendered_md = census.render_census_markdown_report(self.summary)
+        self.assertEqual(rendered_md, committed_md)
+
+    # ------------------------------------------------------------------
+    # 4. All 5 Lean v4.36.0 Bridge Modules, Checksums & Audit Hygiene
+    # ------------------------------------------------------------------
+
+    def test_lean_toolchain_lakefile_and_manifest_register_all_five_bridges(self) -> None:
+        toolchain = (REPO_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+        self.assertEqual(toolchain, "leanprover/lean4:v4.36.0")
+
+        lakefile = (REPO_ROOT / "lakefile.toml").read_text(encoding="utf-8")
+        self.assertIn('rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"', lakefile)
+        self.assertIn("autoImplicit = false", lakefile)
+        for fname in EXPECTED_BRIDGE_MODULES:
+            mod_name = Path(fname).stem
+            self.assertIn(f'"{mod_name}"', lakefile)
+            self.assertIn(f'name = "{mod_name}"', lakefile)
+
+        manifest = json.loads((REPO_ROOT / "lake-manifest.json").read_text(encoding="utf-8"))
+        mathlib_pkgs = [p for p in manifest["packages"] if p["name"] == "mathlib"]
+        self.assertEqual(len(mathlib_pkgs), 1)
+        self.assertEqual(mathlib_pkgs[0]["rev"], "fc4f59e577feb1a4956671bc04ac18aaaf8cd842")
+
+    def test_all_five_lean_bridge_modules_use_targeted_mathlib_imports(self) -> None:
+        actual_lean_files = tuple(sorted(p.name for p in REPO_ROOT.glob("*.lean")))
+        self.assertEqual(actual_lean_files, EXPECTED_BRIDGE_MODULES)
+        for fname in EXPECTED_BRIDGE_MODULES:
+            src = (REPO_ROOT / fname).read_text(encoding="utf-8")
+            self.assertTrue(src.startswith("module\n"), msg=f"{fname} must start with `module`")
+            self.assertIsNone(
+                re.search(r"^\s*(?:public\s+)?import\s+Mathlib\s*$", src, flags=re.MULTILINE),
+                msg=f"{fname} must not use monolithic `import Mathlib`",
+            )
+            public_imports = re.findall(
+                r"^public import (Mathlib\.[A-Za-z0-9_.]+)$", src, flags=re.MULTILINE
+            )
+            self.assertGreaterEqual(len(public_imports), 3, msg=fname)
+
+    def test_all_five_lean_bridge_modules_have_zero_sorry_zero_axiom_zero_native_decide(
+        self,
+    ) -> None:
+        for fname in EXPECTED_BRIDGE_MODULES:
+            src = (REPO_ROOT / fname).read_text(encoding="utf-8")
+            code_only = _strip_lean_comments(src)
+            self.assertIsNone(re.search(r"\bsorry\b", code_only), msg=f"sorry in {fname}")
+            self.assertIsNone(re.search(r"\badmit\b", code_only), msg=f"admit in {fname}")
+            self.assertIsNone(
+                re.search(r"^\s*axiom\b", code_only, flags=re.MULTILINE),
+                msg=f"custom axiom in {fname}",
+            )
+            self.assertIsNone(
+                re.search(r"\bnative_decide\b", code_only), msg=f"native_decide in {fname}"
+            )
+
+    def test_openai_schanuel_conditional_avoids_complex_log_and_exports_rank_cascade(self) -> None:
+        src = (REPO_ROOT / "OpenAISchanuelConditional.lean").read_text(encoding="utf-8")
+        code_only = _strip_lean_comments(src)
+        self.assertNotIn("Complex.log", code_only)
+        self.assertIn("def SchanuelStatement : Prop :=", src)
+
+        required_theorems = (
+            "schanuel_preimage_not_all_isAlgebraic_over",
+            "schanuel_imp_algInd_e_pi",
+            "schanuel_imp_exp_add_pi_transcendental",
+            "schanuel_imp_exp_mul_pi_transcendental",
+            "schanuel_imp_irrational_e_plus_pi",
+            "schanuel_imp_irrational_e_times_pi",
+            "schanuel_imp_rlog_two_transcendental",
+            "schanuel_imp_algInd_e_rlog_two",
+            "schanuel_imp_two_pow_e_transcendental",
+            "schanuel_imp_irrational_two_pow_e",
+            "schanuel_imp_four_exponentials_conjecture",
+            "schanuel_imp_four_exponentials",
+            "schanuel_imp_two_pow_three_pow_transcendental",
+        )
+        for thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms OpenAISchanuelConditional.{thm}", src)
+
+        for thm in (
+            "schanuel_imp_algInd_e_pi",
+            "schanuel_imp_algInd_e_rlog_two",
+            "schanuel_imp_two_pow_e_transcendental",
+            "schanuel_imp_four_exponentials_conjecture",
+            "schanuel_imp_four_exponentials",
+        ):
+            self.assertRegex(src, re.compile(rf"theorem\s+{thm}\s*\([^)]*SchanuelStatement\)"))
+
+    def test_bridges_sha256_matches_all_five_lean_files_exactly(self) -> None:
+        self.assertTrue(BRIDGES_SHA256_PATH.is_file())
+        lines = [
+            ln.strip()
+            for ln in BRIDGES_SHA256_PATH.read_text(encoding="utf-8").splitlines()
+            if ln.strip()
+        ]
+        self.assertEqual(len(lines), len(EXPECTED_BRIDGE_MODULES))
+        recorded: Dict[str, str] = {}
+        for ln in lines:
+            parts = ln.split()
+            self.assertEqual(len(parts), 2, msg=f"Malformed sha256 line: {ln!r}")
+            digest, fname = parts
+            recorded[fname] = digest
+
+        self.assertEqual(tuple(sorted(recorded.keys())), EXPECTED_BRIDGE_MODULES)
+        for fname in EXPECTED_BRIDGE_MODULES:
+            actual_digest = hashlib.sha256((REPO_ROOT / fname).read_bytes()).hexdigest()
+            self.assertEqual(
+                recorded[fname],
+                actual_digest,
+                msg=f"SHA-256 mismatch for {fname}",
+            )
+
+    def test_audit_docs_ci_workflow_and_zero_hardcoded_host_paths(self) -> None:
+        audit_md = AUDIT_MD_PATH.read_text(encoding="utf-8")
+        self.assertIn("### 3.3", audit_md)
+        self.assertIn("### 3.4", audit_md)
+        self.assertIn("Negative Mathematical Certificate", audit_md)
+        self.assertIn("PiPolynomialApproximation.lean", audit_md)
+        self.assertIn("Liouville", audit_md)
+
+        readme_md = README_MD_PATH.read_text(encoding="utf-8")
+        self.assertIn("OpenAISchanuelConditional.lean", readme_md)
+        self.assertIn("census/", readme_md)
+
+        ci_yml = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("lake build OpenAISchanuelConditional", ci_yml)
+        self.assertIn("tests/test_frontier_census_and_bridges.py", ci_yml)
+
+        # Ensure zero local machine or ephemeral directory paths appear in any tracked source file
+        prefixes = ("/" + "Users/", "/" + "home/", "/" + "tmp/")
+        for path in REPO_ROOT.rglob("*"):
+            if any(part in {".git", ".lake", "__pycache__", ".pytest_cache"} for part in path.parts):
+                continue
+            if path.is_file() and path.suffix in {".py", ".lean", ".md", ".json", ".toml", ".yml", ".sha256"}:
+                txt = path.read_text(encoding="utf-8", errors="replace")
+                for pref in prefixes:
+                    self.assertNotIn(pref, txt, msg=f"Hardcoded path prefix {pref!r} in {path.name}")
+
+
+if __name__ == "__main__":
+    unittest.main()

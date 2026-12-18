@@ -25,10 +25,15 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: false
-      - name: Fetch Mathlib cache and build all four bridge targets
+      - name: Verify 253-family specification census invariants and bridge integrity
+        run: |
+          python3 census/openai_math_spec_census.py --verify-committed
+          python3 -m unittest -v tests/test_frontier_census_and_bridges.py
+      - name: Fetch Mathlib cache and build all five bridge targets
         run: |
           lake exe cache get
           lake build AnthropicZeta23Bridge
           lake build AnthropicISPBridge
           lake build AnthropicComplexityBridge
           lake build OpenAISchanuelAndZetaBridge
+          lake build OpenAISchanuelConditional
