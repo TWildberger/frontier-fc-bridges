@@ -1,0 +1,32 @@
+name = "FrontierFCBridges"
+version = "0.1.0"
+defaultTargets = [
+  "AnthropicISPBridge",
+  "AnthropicZeta23Bridge",
+  "AnthropicComplexityBridge",
+  "OpenAISchanuelAndZetaBridge",
+]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+[[lean_lib]]
+name = "AnthropicISPBridge"
+roots = ["AnthropicISPBridge"]
+
+[[lean_lib]]
+name = "AnthropicZeta23Bridge"
+roots = ["AnthropicZeta23Bridge"]
+
+[[lean_lib]]
+name = "AnthropicComplexityBridge"
+roots = ["AnthropicComplexityBridge"]
+
+[[lean_lib]]
+name = "OpenAISchanuelAndZetaBridge"
+roots = ["OpenAISchanuelAndZetaBridge"]
