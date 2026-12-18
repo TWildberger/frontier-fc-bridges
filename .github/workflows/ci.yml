@@ -35,5 +35,6 @@ jobs:
           lake build AnthropicZeta23Bridge
           lake build AnthropicISPBridge
           lake build AnthropicComplexityBridge
+          lake build AnthropicLatticeSpecBridge
           lake build OpenAISchanuelAndZetaBridge
           lake build OpenAISchanuelConditional

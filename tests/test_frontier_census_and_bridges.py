@@ -36,6 +36,7 @@ import openai_math_spec_census as census  # noqa: E402
 EXPECTED_BRIDGE_MODULES: Tuple[str, ...] = (
     "AnthropicComplexityBridge.lean",
     "AnthropicISPBridge.lean",
+    "AnthropicLatticeSpecBridge.lean",
     "AnthropicZeta23Bridge.lean",
     "OpenAISchanuelAndZetaBridge.lean",
     "OpenAISchanuelConditional.lean",
@@ -545,6 +546,21 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
             "schanuel_imp_four_exponentials",
         ):
             self.assertRegex(src, re.compile(rf"theorem\s+{thm}\s*\([^)]*SchanuelStatement\)"))
+
+    def test_anthropic_lattice_spec_bridge_exports_pqc_obligations(self) -> None:
+        src = (REPO_ROOT / "AnthropicLatticeSpecBridge.lean").read_text(encoding="utf-8")
+        required_theorems = (
+            "ring_degree_gap_factor_2_pow_21",
+            "nist_suite_non_instantiation",
+            "vacuous_probability_upper_bound",
+            "post_truncation_cast_loses_sign_witness",
+            "truncatedAdvantage_vacuous_below_any_nonneg_eps",
+            "postselected_strict_drop_not_unit_norm",
+            "mlkem_cyclotomic_ring_not_isDomain",
+        )
+        for thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms AnthropicLatticeSpec.{thm}", src)
 
     def test_bridges_sha256_matches_all_five_lean_files_exactly(self) -> None:
         self.assertTrue(BRIDGES_SHA256_PATH.is_file())

@@ -4,6 +4,7 @@ defaultTargets = [
   "AnthropicISPBridge",
   "AnthropicZeta23Bridge",
   "AnthropicComplexityBridge",
+  "AnthropicLatticeSpecBridge",
   "OpenAISchanuelAndZetaBridge",
   "OpenAISchanuelConditional",
 ]
@@ -27,6 +28,10 @@ roots = ["AnthropicZeta23Bridge"]
 [[lean_lib]]
 name = "AnthropicComplexityBridge"
 roots = ["AnthropicComplexityBridge"]
+
+[[lean_lib]]
+name = "AnthropicLatticeSpecBridge"
+roots = ["AnthropicLatticeSpecBridge"]
 
 [[lean_lib]]
 name = "OpenAISchanuelAndZetaBridge"
