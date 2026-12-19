@@ -548,6 +548,26 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         ):
             self.assertRegex(src, re.compile(rf"theorem\s+{thm}\s*\([^)]*SchanuelStatement\)"))
 
+    def test_anthropic_complexity_bridge_exports_wordram_quantifier_duality_and_collapse(
+        self,
+    ) -> None:
+        src = (REPO_ROOT / "AnthropicComplexityBridge.lean").read_text(encoding="utf-8")
+        required_theorems = (
+            ("AnthropicVpVnp", "vp_eq_textbookVP"),
+            ("AnthropicVpVnp", "separationClosure_imp_separation"),
+            ("AnthropicETH", "ethIsFalse_iff_forall_pos_inTime"),
+            ("AnthropicETH", "dedup_isKCNF_and_satisfiable"),
+            ("AnthropicWordRAM", "wordRam_unit_cost_mul_arbitrary_width"),
+            ("AnthropicWordRAM", "solvedInTime_imp_solvedInExactLogWidth"),
+            ("AnthropicWordRAM", "solvedInTime_imp_wordBoundedStaticAddresses"),
+            ("AnthropicWordRAM", "subsetSum_twoComplement_wrap_iff"),
+            ("AnthropicWordRAM", "binarySubsetSum_yes_iff_exists_mask"),
+            ("AnthropicWordRAM", "binarySubsetSum_solvedInTimeExistsW"),
+        )
+        for ns, thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms {ns}.{thm}", src)
+
     def test_anthropic_lattice_spec_bridge_exports_pqc_obligations(self) -> None:
         src = (REPO_ROOT / "AnthropicLatticeSpecBridge.lean").read_text(encoding="utf-8")
         required_theorems = (
@@ -671,10 +691,25 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         self.assertIn("OpenAISchanuelConditional.lean", readme_md)
         self.assertIn("CrossLabGRHBridge.lean", readme_md)
         self.assertIn("census/", readme_md)
+        self.assertNotIn("all 5 `.lean` modules", readme_md)
+        self.assertIn(f"all {len(EXPECTED_BRIDGE_MODULES)} `.lean` modules", readme_md)
 
         ci_yml = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        self.assertIn("lake build OpenAISchanuelConditional", ci_yml)
-        self.assertIn("lake build CrossLabGRHBridge", ci_yml)
+        lakefile_toml = (REPO_ROOT / "lakefile.toml").read_text(encoding="utf-8")
+
+        expected_module_stems = {m[:-5] for m in EXPECTED_BRIDGE_MODULES}
+        disk_lean_files = tuple(sorted(p.name for p in REPO_ROOT.glob("*.lean")))
+        self.assertEqual(disk_lean_files, EXPECTED_BRIDGE_MODULES)
+
+        readme_table_modules = set(re.findall(r"^\|\s*`([A-Za-z0-9_]+)\.lean`\s*\|", readme_md, flags=re.MULTILINE))
+        readme_build_targets = set(re.findall(r"^lake build ([A-Za-z0-9_]+)\s*$", readme_md, flags=re.MULTILINE))
+        ci_build_targets = set(re.findall(r"^\s*lake build ([A-Za-z0-9_]+)\s*$", ci_yml, flags=re.MULTILINE))
+        lakefile_lib_names = set(re.findall(r'^\[\[lean_lib\]\]\s*\nname\s*=\s*"([A-Za-z0-9_]+)"', lakefile_toml, flags=re.MULTILINE))
+
+        self.assertEqual(readme_table_modules, expected_module_stems)
+        self.assertEqual(readme_build_targets, expected_module_stems)
+        self.assertEqual(ci_build_targets, expected_module_stems)
+        self.assertEqual(lakefile_lib_names, expected_module_stems)
         self.assertIn("tests/test_frontier_census_and_bridges.py", ci_yml)
 
         # Ensure zero local machine or ephemeral directory paths appear in any tracked source file
