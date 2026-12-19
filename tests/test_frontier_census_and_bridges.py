@@ -1,4 +1,4 @@
-"""Standalone CI test suite for `frontier-fc-bridges` (5 Lean v4.36.0 bridge modules + 253-family census).
+"""Standalone CI test suite for `frontier-fc-bridges` (10 Lean v4.36.0 bridge modules + 253-family census).
 
 Runs 100% offline in clean Ubuntu CI under both `pytest` and `python3 -m unittest` without
 requiring external repository checkouts:
@@ -9,7 +9,7 @@ requiring external repository checkouts:
    `UNRESOLVED`), and `--scout-dir` / `--verify-committed` CLI execution.
 3. Conservation-law and byte-for-byte Markdown rendering parity checks on the committed
    `census/openai_math_census_summary.json` and `census/OPENAI_MATH_253_FAMILY_CENSUS_REPORT.md`.
-4. Static kernel-hygiene audits across all 5 `.lean` bridge modules (`0` `sorry`, `0` `admit`,
+4. Static kernel-hygiene audits across all 10 `.lean` bridge modules (`0` `sorry`, `0` `admit`,
    `0` custom `axiom`, `0` `native_decide`, targeted `public import Mathlib.*` headers, `0`
    `Complex.log` calls in `OpenAISchanuelConditional.lean`, and exact `bridges.sha256` parity).
 """
@@ -39,6 +39,9 @@ EXPECTED_BRIDGE_MODULES: Tuple[str, ...] = (
     "AnthropicLatticeSpecBridge.lean",
     "AnthropicZeta23Bridge.lean",
     "CrossLabGRHBridge.lean",
+    "HexagonDixmierJacobianPoissonBridge.lean",
+    "HexagonSelbergGRHBoundaryBridge.lean",
+    "OpenAIErdosSpecBridges.lean",
     "OpenAISchanuelAndZetaBridge.lean",
     "OpenAISchanuelConditional.lean",
 )
@@ -654,6 +657,192 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         for thm in required_theorems:
             self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
             self.assertIn(f"#print axioms CrossLabGRHBridge.{thm}", src)
+
+    def test_hexagon_selberg_grh_boundary_bridge_exports_eta_negativity_and_boundary_theorems(
+        self,
+    ) -> None:
+        src = (REPO_ROOT / "HexagonSelbergGRHBoundaryBridge.lean").read_text(encoding="utf-8")
+        self.assertIn("public import CrossLabGRHBridge", src)
+        self.assertIn("structure SelbergClassWitness (F : ℂ → ℂ) : Type where", src)
+        for dfn in (
+            "dirichletEtaPairTerm",
+            "dirichletEta",
+            "primitiveDirichletSelbergWitness",
+            "riemannZetaSelbergWitness",
+            "zetaPow25SelbergWitness",
+            "SelbergClassGRHAtDegree",
+            "FullSelbergClassGRH",
+            "IsHexagonSelberg25Counterexample",
+            "HexagonSelberg25Theorem",
+            "AgreesOnRightHalfPlaneWithDirichletProduct",
+        ):
+            self.assertRegex(
+                src, re.compile(rf"^\s*(?:noncomputable\s+)?def\s+{dfn}\b", flags=re.MULTILINE)
+            )
+
+        required_theorems = (
+            ("HexagonSelbergGRHBoundaryBridge", "dirichletEta_differentiable"),
+            ("HexagonSelbergGRHBoundaryBridge", "hasSum_dirichletEtaPairTerm_of_one_lt_re"),
+            ("HexagonSelbergGRHBoundaryBridge", "dirichletEta_eq_one_sub_two_cpow_mul_riemannZeta"),
+            ("HexagonSelbergGRHBoundaryBridge", "dirichletEta_eq_paired_tsum_of_re_pos"),
+            ("HexagonSelbergGRHBoundaryBridge", "riemannZeta_im_eq_zero_and_re_neg_of_mem_Ioo"),
+            ("HexagonSelbergGRHBoundaryBridge", "riemannZeta_half_re_neg"),
+            ("HexagonSelbergGRHBoundaryBridge", "riemannZeta_ne_zero_of_mem_Ioo"),
+            ("HexagonSelbergGRHBoundaryBridge", "im_ne_zero_of_riemannZeta_eq_zero_in_strip"),
+            ("HexagonSelbergGRHBoundaryBridge", "hardyZ_zero_neg"),
+            ("HexagonSelbergGRHBoundaryBridge", "exists_criticalLine_zero_of_hardyZ_pos"),
+            ("HexagonSelbergGRHBoundaryBridge", "card_divisors_le_const_mul_rpow"),
+            ("HexagonSelbergGRHBoundaryBridge.SelbergClassWitness", "differentiableOn_compl_one"),
+            ("HexagonSelbergGRHBoundaryBridge.SelbergClassWitness", "abscissaOfAbsConv_lt_top"),
+            ("HexagonSelbergGRHBoundaryBridge.SelbergClassWitness", "coeff_unique"),
+            ("HexagonSelbergGRHBoundaryBridge.SelbergClassWitness", "selbergDegree_one"),
+            ("HexagonSelbergGRHBoundaryBridge.SelbergClassWitness", "selbergDegree_mul"),
+            ("HexagonSelbergGRHBoundaryBridge.SelbergClassWitness", "selbergDegree_pow"),
+            (
+                "HexagonSelbergGRHBoundaryBridge",
+                "primitive_dirichlet_selfConjugate_functionalEq",
+            ),
+            ("HexagonSelbergGRHBoundaryBridge", "selbergDegree_primitiveDirichlet"),
+            ("HexagonSelbergGRHBoundaryBridge", "selbergDegree_riemannZeta"),
+            ("HexagonSelbergGRHBoundaryBridge", "zetaPow25_mem_selbergClass_deg25"),
+            (
+                "HexagonSelbergGRHBoundaryBridge",
+                "not_riemannHypothesis_imp_zetaPow25_nonreal_offline_pair",
+            ),
+            ("HexagonSelbergGRHBoundaryBridge", "not_riemannHypothesis_imp_hexagonSelberg25Theorem"),
+            ("HexagonSelbergGRHBoundaryBridge", "hexagonSelberg25Case2_imp_unconditional"),
+            ("HexagonSelbergGRHBoundaryBridge", "hexagonSelberg25Theorem_imp_not_selbergClassGRH"),
+            (
+                "HexagonSelbergGRHBoundaryBridge",
+                "selbergClassGRHAtDegree_one_imp_all_crossLab_dirichletGRH",
+            ),
+            (
+                "HexagonSelbergGRHBoundaryBridge",
+                "dirichletGRH_and_selbergOffLineZero_imp_not_dirichletProduct",
+            ),
+            (
+                "HexagonSelbergGRHBoundaryBridge",
+                "dirichletGRH_and_hexagonSelberg25_imp_not_dirichletProduct",
+            ),
+        )
+        for ns, thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms {ns}.{thm}", src)
+
+    def test_hexagon_dixmier_jacobian_poisson_bridge_exports_cotangent_and_obstruction_theorems(
+        self,
+    ) -> None:
+        src = (REPO_ROOT / "HexagonDixmierJacobianPoissonBridge.lean").read_text(encoding="utf-8")
+        self.assertIn("def WeylAlgebra (R : Type*) [CommRing R] (σ : Type*) : Type _ :=", src)
+        self.assertIn("def DixmierConjectureFor (K : Type*) [Field K] [CharZero K] (n : ℕ) : Prop :=", src)
+        self.assertIn("def JacobianConjectureFor (K : Type*) [CommRing K] (n : ℕ) : Prop :=", src)
+        self.assertIn("def PoissonConjectureFor (K : Type*) [Field K] [CharZero K] (n : ℕ) : Prop :=", src)
+        self.assertIn(
+            "def CotangentWeylConjectureFor (K : Type*) [Field K] [CharZero K] (n : ℕ) : Prop :=",
+            src,
+        )
+        self.assertIn(
+            "def InlBaseCotangentWeylConjectureFor (K : Type*) [Field K] [CharZero K] (n : ℕ) : Prop :=",
+            src,
+        )
+        self.assertIn("noncomputable def weylFourierEquiv", src)
+        self.assertIn("#print axioms HexagonDixmierJacobianPoissonBridge.weylFourierEquiv", src)
+        required_theorems = (
+            ("HexagonDixmierJacobianPoissonBridge", "weylAlgebra_nontrivial"),
+            ("HexagonDixmierJacobianPoissonBridge", "not_exists_ringHom_to_nontrivial_commRing"),
+            ("HexagonDixmierJacobianPoissonBridge", "weylAlgebra_not_commutative"),
+            ("HexagonDixmierJacobianPoissonBridge", "positionAlgHom_injective"),
+            ("HexagonDixmierJacobianPoissonBridge", "momentumAlgHom_injective"),
+            ("HexagonDixmierJacobianPoissonBridge", "comm_inl_positionAlgHom"),
+            ("HexagonDixmierJacobianPoissonBridge", "pderiv_aeval"),
+            ("HexagonDixmierJacobianPoissonBridge", "jacobianMatrix_comp"),
+            ("HexagonDixmierJacobianPoissonBridge", "jacobianDet_comp"),
+            ("HexagonDixmierJacobianPoissonBridge", "polyAuto_imp_jacobianDet_eq_C_unit"),
+            ("HexagonDixmierJacobianPoissonBridge", "bijective_of_surjective_ringEndo"),
+            ("HexagonDixmierJacobianPoissonBridge", "bijective_of_surjective_mvPolyAlgEndo"),
+            ("HexagonDixmierJacobianPoissonBridge", "jacobianConjectureFor_mono"),
+            ("HexagonDixmierJacobianPoissonBridge", "jacobianConjectureFor_one"),
+            ("HexagonDixmierJacobianPoissonBridge", "not_jacobianConjectureFor_one_zmod2"),
+            ("HexagonDixmierJacobianPoissonBridge", "poissonBracket_jacobi"),
+            ("HexagonDixmierJacobianPoissonBridge", "isPoissonEndo_iff_generators"),
+            ("HexagonDixmierJacobianPoissonBridge", "dualVectorField_comm_coeff_eq"),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "schrodingerRep_weylCotangentLift_intertwine",
+            ),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "dixmierConjectureFor_imp_jacobianConjectureFor",
+            ),
+            ("HexagonDixmierJacobianPoissonBridge", "poissonCotangentLift_isPoissonEndo"),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "poissonConjectureFor_imp_jacobianConjectureFor",
+            ),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "not_jc3_imp_not_dixmier_and_not_poisson_ge_three",
+            ),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "cotangentLinearMomentumWeylEndo_imp_jacobian_right_inv",
+            ),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "cotangentWeylConjectureFor_iff_jacobianConjectureFor",
+            ),
+            ("HexagonDixmierJacobianPoissonBridge", "cotangentWeylConjectureFor_one"),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "planarJC2_and_not_dixmier2_imp_no_cotangent_counterexample",
+            ),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "isInlBaseCotangent_iff_fourierConj_isCotangent",
+            ),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "inlBaseCotangentWeylConjectureFor_iff_jacobianConjectureFor",
+            ),
+            (
+                "HexagonDixmierJacobianPoissonBridge",
+                "planarJC2_and_not_dixmier2_imp_no_inlBase_cotangent_counterexample",
+            ),
+        )
+        for ns, thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms {ns}.{thm}", src)
+
+    def test_openai_erdos_spec_bridges_exports_all_six_problem_theorems(self) -> None:
+        src = (REPO_ROOT / "OpenAIErdosSpecBridges.lean").read_text(encoding="utf-8")
+        self.assertIn("def abcFactorialCutoff (K D : ℕ) : ℕ :=", src)
+        self.assertIn("abbrev brocardAbcExplicitCutoff : ℕ :=", src)
+        required_theorems = (
+            ("BrocardConditionalBridge", "positive_sq_is_powerful"),
+            ("BrocardConditionalBridge", "finite_brocard_solutions_of_erdos936"),
+            ("BrocardConditionalBridge", "not_powerful_factorial_add_one_of_ge_cutoff"),
+            ("BrocardConditionalBridge", "not_brocard_square_of_ge_cutoff"),
+            ("BrocardConditionalBridge", "finite_brocard_solutions_of_abc"),
+            ("Erdos508Bridge", "oai_complex_coloring_iff_plane_coloring"),
+            ("Erdos508Bridge", "oai_plane_coloring_iff_unitDistanceGraph_colorable"),
+            ("Erdos508Bridge", "fc_hadwigerNelsonAtLeastSix_of_oai"),
+            ("Erdos508Bridge", "fc_hadwigerNelsonAtMostSeven_of_oai"),
+            ("Erdos508Bridge", "fc_hadwigerNelson_six_or_seven_of_oai"),
+            ("Erdos3Bridge", "summable_oaiReciprocalTerm_iff_fc_subtype"),
+            ("Erdos3Bridge", "oai_erdosReciprocal_iff_fc_erdos3"),
+            ("Erdos3Bridge", "fc_erdos3_variants_three_of_oai"),
+            ("Erdos120Bridge", "dyadicGeometricSet_infinite"),
+            ("Erdos120Bridge", "fc_erdos120For_dyadicGeometricSet_of_oai"),
+            ("Erdos120Bridge", "fc_erdos120_general_imp_dyadic"),
+            ("Erdos416Bridge", "oaiV_eq_fcV"),
+            ("Erdos416Bridge", "fc_erdos416_regularly_varying_of_oai"),
+            ("Erdos416Bridge", "fc_erdos416_parts_i_of_oai"),
+            ("Erdos416Bridge", "fc_erdos416_parts_ii_of_oai"),
+            ("Erdos184Bridge", "fc_erdos184_of_oai"),
+        )
+        for ns, thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms {ns}.{thm}", src)
 
     def test_bridges_sha256_matches_all_five_lean_files_exactly(self) -> None:
         self.assertTrue(BRIDGES_SHA256_PATH.is_file())

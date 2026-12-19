@@ -6,6 +6,9 @@ defaultTargets = [
   "AnthropicComplexityBridge",
   "AnthropicLatticeSpecBridge",
   "CrossLabGRHBridge",
+  "HexagonDixmierJacobianPoissonBridge",
+  "HexagonSelbergGRHBoundaryBridge",
+  "OpenAIErdosSpecBridges",
   "OpenAISchanuelAndZetaBridge",
   "OpenAISchanuelConditional",
 ]
@@ -37,6 +40,18 @@ roots = ["AnthropicLatticeSpecBridge"]
 [[lean_lib]]
 name = "CrossLabGRHBridge"
 roots = ["CrossLabGRHBridge"]
+
+[[lean_lib]]
+name = "HexagonDixmierJacobianPoissonBridge"
+roots = ["HexagonDixmierJacobianPoissonBridge"]
+
+[[lean_lib]]
+name = "HexagonSelbergGRHBoundaryBridge"
+roots = ["HexagonSelbergGRHBoundaryBridge"]
+
+[[lean_lib]]
+name = "OpenAIErdosSpecBridges"
+roots = ["OpenAIErdosSpecBridges"]
 
 [[lean_lib]]
 name = "OpenAISchanuelAndZetaBridge"
