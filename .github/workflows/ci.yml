@@ -29,12 +29,13 @@ jobs:
         run: |
           python3 census/openai_math_spec_census.py --verify-committed
           python3 -m unittest -v tests/test_frontier_census_and_bridges.py
-      - name: Fetch Mathlib cache and build all five bridge targets
+      - name: Fetch Mathlib cache and build all seven bridge targets
         run: |
           lake exe cache get
           lake build AnthropicZeta23Bridge
           lake build AnthropicISPBridge
           lake build AnthropicComplexityBridge
           lake build AnthropicLatticeSpecBridge
+          lake build CrossLabGRHBridge
           lake build OpenAISchanuelAndZetaBridge
           lake build OpenAISchanuelConditional

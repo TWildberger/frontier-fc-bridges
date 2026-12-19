@@ -38,6 +38,7 @@ EXPECTED_BRIDGE_MODULES: Tuple[str, ...] = (
     "AnthropicISPBridge.lean",
     "AnthropicLatticeSpecBridge.lean",
     "AnthropicZeta23Bridge.lean",
+    "CrossLabGRHBridge.lean",
     "OpenAISchanuelAndZetaBridge.lean",
     "OpenAISchanuelConditional.lean",
 )
@@ -562,6 +563,78 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
             self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
             self.assertIn(f"#print axioms AnthropicLatticeSpec.{thm}", src)
 
+    def test_cross_lab_grh_bridge_exports_equivalences_and_non_vacuity_witnesses(self) -> None:
+        src = (REPO_ROOT / "CrossLabGRHBridge.lean").read_text(encoding="utf-8")
+        required_defs = (
+            "FCTrivialZeros",
+            "SernauHalfPlaneGRH",
+            "SernauPaperLibStripAllGRH",
+            "SernauStripPrimitiveGRH",
+            "FormalConjecturesFullPlaneGRH",
+            "CompletedLFunctionGRH",
+            "LiCayleyUnitDiskGRH",
+            "FCIsDedekindZeta",
+            "FCExtendedRiemannHypothesis",
+            "AlpogeNumberFieldERH",
+            "OpenAINumberFieldERH",
+            "liCayley",
+            "finiteLiSum",
+            "DirichletStripRH",
+            "HasAbelianDirichletFactorization",
+            "CyclotomicArtinFactorizationHypothesis",
+        )
+        for dfn in required_defs:
+            self.assertRegex(
+                src, re.compile(rf"^\s*(?:noncomputable\s+)?def\s+{dfn}\b", flags=re.MULTILINE)
+            )
+
+        required_theorems = (
+            "imprimitive_eulerFactor_ne_zero_of_re_pos",
+            "LFunction_eq_zero_iff_primitiveCharacter",
+            "trivialZeros_iff_LFunction_eq_zero_of_re_nonpos",
+            "sernauStripPrimitive_iff_sernauPaperLibStripAll",
+            "sernauHalfPlane_iff_sernauStripPrimitive",
+            "sernauHalfPlane_iff_sernauPaperLibStripAll",
+            "formalConjecturesFullPlane_iff_sernauStripPrimitive",
+            "formalConjecturesFullPlane_iff_sernauPaperLibStripAll",
+            "completedLFunctionGRH_iff_sernauStripPrimitive",
+            "fc_grh_omitted_pole_guard_refuted_under_zero_pole_update",
+            "natCard_ideal_ringOfIntegers_rat_absNorm_eq_one",
+            "dedekindZeta_rat_eq_LSeries_one",
+            "fcIsDedekindZeta_rat_riemannZeta",
+            "not_exists_entire_dedekindZeta_continuation",
+            "openai_erh_imp_fc_erh",
+            "alpoge_erh_imp_fc_erh",
+            "fcExtendedRiemannHypothesis_rat_iff_riemannHypothesis",
+            "alpogeNumberFieldERH_rat_iff_riemannHypothesis",
+            "openaiNumberFieldERH_rat_iff_riemannHypothesis",
+            "formalConjecturesFullPlaneGRH_imp_riemannHypothesis",
+            "star_inv_dirichletCharacter_apply",
+            "LSeries_conj_inv_eq",
+            "LFunction_conj_inv_eq",
+            "primitive_LFunction_zero_iff_one_sub_conj",
+            "liCayley_one_sub_conj",
+            "norm_liCayley_eq_one_iff_re_eq_half",
+            "one_lt_norm_liCayley_iff_re_lt_half",
+            "norm_liCayley_lt_one_iff_half_lt_re",
+            "exists_supercritical_liCayley_zero_of_ne_half",
+            "sernauStripPrimitiveGRH_iff_liCayley_unitDisk",
+            "exists_fcIsDedekindZeta_of_abelianFactorization",
+            "fcExtendedRiemannHypothesis_iff_of_abelianFactorization",
+            "alpogeNumberFieldERH_iff_of_abelianFactorization",
+            "openaiNumberFieldERH_iff_of_abelianFactorization",
+            "cyclotomicFC_ERH_iff_formalConjecturesFullPlaneGRH",
+            "cyclotomicAlpoge_ERH_iff_formalConjecturesFullPlaneGRH",
+            "cyclotomicOpenAI_ERH_iff_formalConjecturesFullPlaneGRH",
+            "crossLabDirichletGRH_tfae",
+            "exists_gt_forall_unitCircle_pow_re_gt_half",
+            "finiteLiSum_nonneg_of_all_re_eq_half",
+            "primitive_LFunction_finite_zeroSet_re_eq_half_iff_liSum_eventually_nonneg",
+        )
+        for thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms CrossLabGRHBridge.{thm}", src)
+
     def test_bridges_sha256_matches_all_five_lean_files_exactly(self) -> None:
         self.assertTrue(BRIDGES_SHA256_PATH.is_file())
         lines = [
@@ -596,10 +669,12 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
 
         readme_md = README_MD_PATH.read_text(encoding="utf-8")
         self.assertIn("OpenAISchanuelConditional.lean", readme_md)
+        self.assertIn("CrossLabGRHBridge.lean", readme_md)
         self.assertIn("census/", readme_md)
 
         ci_yml = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("lake build OpenAISchanuelConditional", ci_yml)
+        self.assertIn("lake build CrossLabGRHBridge", ci_yml)
         self.assertIn("tests/test_frontier_census_and_bridges.py", ci_yml)
 
         # Ensure zero local machine or ephemeral directory paths appear in any tracked source file
