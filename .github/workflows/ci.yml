@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build-bridges:
-    name: Build 10 Lean 4.36.0 cross-lab and Hexagon specification bridges
+    name: Build 11 Lean 4.36.0 cross-lab, BSD, and Hexagon specification bridges
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -25,7 +25,7 @@ jobs:
       - uses: leanprover/lean-action@v1
         with:
           build: false
-      - name: Verify 253-family specification census invariants and bridge integrity
+      - name: Verify 254-family specification census invariants and bridge integrity
         run: |
           python3 census/openai_math_spec_census.py --verify-committed
           python3 -m unittest -v tests/test_frontier_census_and_bridges.py
@@ -39,6 +39,7 @@ jobs:
           lake build CrossLabGRHBridge
           lake build HexagonDixmierJacobianPoissonBridge
           lake build HexagonSelbergGRHBoundaryBridge
+          lake build OpenAIBSDBridge
           lake build OpenAIErdosSpecBridges
           lake build OpenAISchanuelAndZetaBridge
           lake build OpenAISchanuelConditional

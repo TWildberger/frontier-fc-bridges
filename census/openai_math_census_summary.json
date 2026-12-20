@@ -1,62 +1,62 @@
 {
   "schema_version": "1.0.0",
-  "scan_wall_seconds": 0.3495,
+  "scan_wall_seconds": 0.2915,
   "snapshot_digests": {
-    "openai_math_tree_json_sha256": "a82d9736300d68d856dbcff1047d624e84e21f1b1f034d714312dbaf68a9ba0e",
-    "fc_tree_json_sha256": "3dbcfbe2f884d4313d0a6dfb4d9c94c0468c0d3c8b7682b1a8c3d993223ca792",
+    "openai_math_tree_json_sha256": "925a06b019168343d143c354c74c0bd31837351e93d09c21335ca8fd15764e42",
+    "fc_tree_json_sha256": "8766c7b1721409f6f2ccdffd461a10eb2691cc2ac8fa27739b13d3392cd0e2d5",
     "jsp_tree_json_sha256": "28472fb5a58bfce522069cbcdfa7b0ee41cd7551cedc8d4f4e62bfa492fed541",
-    "openai_lean_docs_manifest_sha256": "066cb7b4d1074e7b80e2c07e8abcabab234841d2649fbd43a035e0bd5fc85574",
-    "openai_git_tree_sha": "d8a83e95f2784780115951f4e26343f0de305676",
-    "fc_git_tree_sha": "03130077df83b7682951510be104c24549272283",
+    "openai_lean_docs_manifest_sha256": "c88c71a0efb4cb311026d2ef48f6cacc7e73001af928b48f75811487975e431c",
+    "openai_git_tree_sha": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+    "fc_git_tree_sha": "70ff9daba9339d32f1b828ba453acad1ed4defbb",
     "jsp_git_tree_sha": "f6ef7124a8569d2549c2614c6cf64e8da9b32d5e"
   },
   "snapshot_counts": {
-    "formalized_family_docs": 253,
+    "formalized_family_docs": 254,
     "min_family_number": 3,
-    "max_family_number": 385,
+    "max_family_number": 386,
     "unformalized_missing_family_ids_in_1_to_max": 132,
-    "openai_tree_entries": 55054,
+    "openai_tree_entries": 54999,
     "openai_tree_truncated": true,
-    "comparator_challenge_lean_files_total": 717,
-    "comparator_top_level_lean_files": 457,
+    "comparator_challenge_lean_files_total": 722,
+    "comparator_top_level_lean_files": 462,
     "comparator_subdir_lean_files": 260,
-    "comparator_logical_challenge_targets": 458,
-    "comparator_targets_linked_from_docs": 455,
+    "comparator_logical_challenge_targets": 463,
+    "comparator_targets_linked_from_docs": 460,
     "orphan_comparator_targets_unlinked_in_docs": 3,
     "orphan_comparator_target_names": [
       "MatrixFields.lean",
       "SmoothPoincareClearing.lean",
       "YamabeFamily.lean"
     ],
-    "fc_tree_entries": 2971,
-    "fc_lean_files_total": 2595,
-    "fc_conjecture_module_files": 2286,
+    "fc_tree_entries": 3030,
+    "fc_lean_files_total": 2648,
+    "fc_conjecture_module_files": 2338,
     "jsp_tree_entries": 82,
     "jsp_blob_files_total": 65
   },
   "scope_classification_counts": {
-    "PARTIAL_PREPRINT_COVERAGE": 36,
+    "PARTIAL_PREPRINT_COVERAGE": 37,
     "FULL_STATED_SCOPE": 215,
     "EXPLICIT_PROOF_PATH_DIVERGENCE": 2,
     "MISSING_COMPARATOR_LINK": 0
   },
   "orthogonal_disclosure_counts": {
     "families_with_explicit_proof_path_divergence": 2,
-    "multi_preprint_families_total": 69,
-    "multi_preprint_families_with_any_partial_coverage": 38,
+    "multi_preprint_families_total": 70,
+    "multi_preprint_families_with_any_partial_coverage": 39,
     "multi_preprint_families_explicit_noncoverage_clause": 8,
-    "multi_preprint_families_bounded_corollary_selection": 30,
+    "multi_preprint_families_bounded_corollary_selection": 31,
     "single_preprint_families_with_theorem_scope_exclusions": 59
   },
   "preprint_coverage_accounting": {
-    "raw_preprint_markdown_links": 382,
-    "unique_doc_preprint_edges": 381,
+    "raw_preprint_markdown_links": 386,
+    "unique_doc_preprint_edges": 385,
     "edge_level_covered_preprints": 197,
-    "edge_level_partially_covered_preprints": 172,
+    "edge_level_partially_covered_preprints": 176,
     "edge_level_uncovered_companion_preprints": 12,
-    "unique_preprints_across_formalized_families": 377,
+    "unique_preprints_across_formalized_families": 381,
     "unique_covered_preprints": 197,
-    "unique_partially_covered_preprints": 168,
+    "unique_partially_covered_preprints": 172,
     "unique_uncovered_companion_preprints": 12,
     "preprints_shared_across_multiple_docs": {
       "Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026": [
@@ -78,37 +78,37 @@
     }
   },
   "provenance_graph_summary": {
-    "total_edges": 1307,
+    "total_edges": 1321,
     "evidence_category_totals": {
-      "EXACT_IDENTIFIER": 11,
-      "EXPLICIT_MARKDOWN_LINK": 841,
-      "NORMALIZED_STEM_CANDIDATE": 43,
-      "UNRESOLVED": 412
+      "EXACT_IDENTIFIER": 10,
+      "EXPLICIT_MARKDOWN_LINK": 850,
+      "NORMALIZED_STEM_CANDIDATE": 45,
+      "UNRESOLVED": 416
     },
     "edges_by_type_and_evidence": {
       "Document->Preprint": {
         "EXACT_IDENTIFIER": 0,
-        "EXPLICIT_MARKDOWN_LINK": 381,
+        "EXPLICIT_MARKDOWN_LINK": 385,
         "NORMALIZED_STEM_CANDIDATE": 0,
         "UNRESOLVED": 0
       },
       "Document->ComparatorChallenge": {
         "EXACT_IDENTIFIER": 0,
-        "EXPLICIT_MARKDOWN_LINK": 460,
+        "EXPLICIT_MARKDOWN_LINK": 465,
         "NORMALIZED_STEM_CANDIDATE": 0,
         "UNRESOLVED": 3
       },
       "ComparatorChallenge->FormalConjectureCandidate": {
-        "EXACT_IDENTIFIER": 11,
+        "EXACT_IDENTIFIER": 10,
         "EXPLICIT_MARKDOWN_LINK": 0,
-        "NORMALIZED_STEM_CANDIDATE": 43,
-        "UNRESOLVED": 409
+        "NORMALIZED_STEM_CANDIDATE": 45,
+        "UNRESOLVED": 413
       }
     },
-    "comparator_targets_with_fc_exact_identifier": 11,
-    "comparator_targets_with_fc_normalized_stem_only": 38,
-    "comparator_targets_with_any_fc_candidate": 49,
-    "comparator_targets_unresolved_in_fc": 409
+    "comparator_targets_with_fc_exact_identifier": 10,
+    "comparator_targets_with_fc_normalized_stem_only": 40,
+    "comparator_targets_with_any_fc_candidate": 50,
+    "comparator_targets_unresolved_in_fc": 413
   },
   "missing_family_ids": [
     "001",
@@ -10488,12 +10488,6 @@
           "evidence_detail": "distinctive_conjecture_stem:schanuel"
         },
         {
-          "comparator": "AlgebraicIndependenceEPi.lean",
-          "formal_conjecture_path": "FormalConjectures/Wikipedia/Irrational.lean",
-          "evidence_category": "EXACT_IDENTIFIER",
-          "evidence_detail": "exact_lean_decl:algebraicIndependent_e_pi"
-        },
-        {
           "comparator": "TranscendentalExpExp.lean",
           "formal_conjecture_path": "FormalConjectures/Wikipedia/Transcendental.lean",
           "evidence_category": "NORMALIZED_STEM_CANDIDATE",
@@ -10502,8 +10496,8 @@
         {
           "comparator": "FourExponentials.lean",
           "formal_conjecture_path": "FormalConjectures/Wikipedia/Exponentials.lean",
-          "evidence_category": "EXACT_IDENTIFIER",
-          "evidence_detail": "exact_lean_decl:four_exponentials_conjecture+exact_lean_decl:two_pow_three_pow_transcendental"
+          "evidence_category": "NORMALIZED_STEM_CANDIDATE",
+          "evidence_detail": "distinctive_conjecture_stem:exponentials"
         },
         {
           "comparator": "ComplexFourExponentials.lean",
@@ -10515,7 +10509,7 @@
           "comparator": "ZagierMZV.lean",
           "formal_conjecture_path": "FormalConjectures/Paper/ZagierMZV.lean",
           "evidence_category": "EXACT_IDENTIFIER",
-          "evidence_detail": "exact_module_filename:ZagierMZV.lean+exact_lean_decl:AdmissibleIndex+exact_lean_decl:multiZeta+exact_lean_decl:mzvSetOfWeight+exact_lean_decl:mzvSpanOfWeight+exact_lean_decl:zagierDim+exact_lean_decl:zagier_conjecture"
+          "evidence_detail": "exact_module_filename:ZagierMZV.lean"
         },
         {
           "comparator": "RiemannZetaValues.lean",
@@ -10723,6 +10717,84 @@
           "formal_conjecture_path": "FormalConjectures/Wikipedia/Fermat.lean",
           "evidence_category": "NORMALIZED_STEM_CANDIDATE",
           "evidence_detail": "distinctive_conjecture_stem:fermat"
+        }
+      ]
+    },
+    {
+      "doc_id": "386.md",
+      "family_number": 386,
+      "title": "The Birch and Swinnerton-Dyer rank conjecture and Tate\u2013Shafarevich groups",
+      "scope_classification": "PARTIAL_PREPRINT_COVERAGE",
+      "has_proof_path_divergence": false,
+      "has_partial_preprint_coverage": true,
+      "partial_coverage_tier": "BOUNDED_COROLLARY_SELECTION",
+      "has_single_preprint_scope_exclusion": false,
+      "preprint_link_occurrences": 4,
+      "unique_preprint_count": 4,
+      "covered_preprint_count": 0,
+      "partially_covered_preprint_count": 4,
+      "uncovered_preprint_count": 0,
+      "comparator_link_rows": 6,
+      "unique_comparator_files": [
+        "BSD.lean",
+        "ShaFiniteness.lean",
+        "ShaAV.lean",
+        "FunctionFieldBSD.lean",
+        "TateDivisorsSurface.lean"
+      ],
+      "missing_comparator_targets_in_tree": [],
+      "oai_impl_links": [],
+      "proof_divergence_quotes": [],
+      "scope_exclusion_tags": [
+        "NOT_INCLUDED_OR_COVERED",
+        "OUTSIDE_SELECTED_SCOPE"
+      ],
+      "scope_exclusion_quotes": [
+        "The third paper\u2019s extension to higher symmetric powers is not part of this formalization.",
+        "The fourth paper\u2019s extension to smooth proper varieties of arbitrary dimension over finitely generated fields of positive characteristic is outside this scope."
+      ],
+      "preprints": [
+        {
+          "title": "On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over \u211a",
+          "slug": "On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026",
+          "raw_url": "../../preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf",
+          "coverage_status": "PARTIALLY_COVERED_PREPRINT",
+          "coverage_reason": "comparator_linked_with_scope_exclusions:NOT_INCLUDED_OR_COVERED,OUTSIDE_SELECTED_SCOPE"
+        },
+        {
+          "title": "Finiteness of Tate\u2013Shafarevich groups of abelian varieties over number fields",
+          "slug": "Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026",
+          "raw_url": "../../preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/paper.pdf",
+          "coverage_status": "PARTIALLY_COVERED_PREPRINT",
+          "coverage_reason": "comparator_linked_with_scope_exclusions:NOT_INCLUDED_OR_COVERED,OUTSIDE_SELECTED_SCOPE"
+        },
+        {
+          "title": "The Riemann hypothesis for elliptic curves over \u211a and their symmetric powers",
+          "slug": "The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026",
+          "raw_url": "../../preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf",
+          "coverage_status": "PARTIALLY_COVERED_PREPRINT",
+          "coverage_reason": "comparator_linked_with_scope_exclusions:NOT_INCLUDED_OR_COVERED,OUTSIDE_SELECTED_SCOPE"
+        },
+        {
+          "title": "The Tate conjecture for divisors in positive characteristic",
+          "slug": "The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026",
+          "raw_url": "../../preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/paper.pdf",
+          "coverage_status": "PARTIALLY_COVERED_PREPRINT",
+          "coverage_reason": "comparator_linked_with_scope_exclusions:NOT_INCLUDED_OR_COVERED,OUTSIDE_SELECTED_SCOPE"
+        }
+      ],
+      "formal_conjectures_links": [
+        {
+          "comparator": "BSD.lean",
+          "formal_conjecture_path": "FormalConjectures/Millennium/BSD.lean",
+          "evidence_category": "EXACT_IDENTIFIER",
+          "evidence_detail": "exact_module_filename:BSD.lean"
+        },
+        {
+          "comparator": "FunctionFieldBSD.lean",
+          "formal_conjecture_path": "FormalConjectures/Millennium/BSD.lean",
+          "evidence_category": "NORMALIZED_STEM_CANDIDATE",
+          "evidence_detail": "distinctive_conjecture_stem:bsd"
         }
       ]
     }
@@ -16616,6 +16688,69 @@
       "evidence_detail": "../ComparatorChallenges/FermatLastTheorem.lean#L22"
     },
     {
+      "source": "Document::386.md",
+      "target": "Preprint::On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026",
+      "edge_type": "Document->Preprint",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../../preprints/On-the-Birch-and-Swinnerton-Dyer-Conjecture-for-elliptic-curves-over-Q-December-19-2026/paper.pdf"
+    },
+    {
+      "source": "Document::386.md",
+      "target": "Preprint::Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026",
+      "edge_type": "Document->Preprint",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../../preprints/Finiteness-of-Tate-Shafarevich-groups-of-abelian-varieties-over-number-fields-December-19-2026/paper.pdf"
+    },
+    {
+      "source": "Document::386.md",
+      "target": "Preprint::The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026",
+      "edge_type": "Document->Preprint",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../../preprints/The-Riemann-hypothesis-for-elliptic-curves-over-Q-and-their-symmetric-powers-December-19-2026/paper.pdf"
+    },
+    {
+      "source": "Document::386.md",
+      "target": "Preprint::The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026",
+      "edge_type": "Document->Preprint",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../../preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/paper.pdf"
+    },
+    {
+      "source": "Document::386.md",
+      "target": "ComparatorChallenge::BSD.lean",
+      "edge_type": "Document->ComparatorChallenge",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../ComparatorChallenges/BSD.lean#L53-L56"
+    },
+    {
+      "source": "Document::386.md",
+      "target": "ComparatorChallenge::ShaFiniteness.lean",
+      "edge_type": "Document->ComparatorChallenge",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../ComparatorChallenges/ShaFiniteness.lean#L74"
+    },
+    {
+      "source": "Document::386.md",
+      "target": "ComparatorChallenge::ShaAV.lean",
+      "edge_type": "Document->ComparatorChallenge",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../ComparatorChallenges/ShaAV.lean#L126-L127"
+    },
+    {
+      "source": "Document::386.md",
+      "target": "ComparatorChallenge::FunctionFieldBSD.lean",
+      "edge_type": "Document->ComparatorChallenge",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../ComparatorChallenges/FunctionFieldBSD.lean#L721-L748"
+    },
+    {
+      "source": "Document::386.md",
+      "target": "ComparatorChallenge::TateDivisorsSurface.lean",
+      "edge_type": "Document->ComparatorChallenge",
+      "evidence_category": "EXPLICIT_MARKDOWN_LINK",
+      "evidence_detail": "../ComparatorChallenges/TateDivisorsSurface.lean#L327-L334"
+    },
+    {
       "source": "Document::UNRESOLVED",
       "target": "ComparatorChallenge::MatrixFields.lean",
       "edge_type": "Document->ComparatorChallenge",
@@ -16652,10 +16787,10 @@
     },
     {
       "source": "ComparatorChallenge::AlgebraicIndependenceEPi.lean",
-      "target": "FormalConjectureCandidate::FormalConjectures/Wikipedia/Irrational.lean",
+      "target": "FormalConjectureCandidate::UNRESOLVED",
       "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
-      "evidence_category": "EXACT_IDENTIFIER",
-      "evidence_detail": "exact_lean_decl:algebraicIndependent_e_pi"
+      "evidence_category": "UNRESOLVED",
+      "evidence_detail": "no_exact_or_normalized_stem_match_in_fc_tree"
     },
     {
       "source": "ComparatorChallenge::AlgebraicIndependenceExpPi.lean",
@@ -16726,6 +16861,13 @@
       "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
       "evidence_category": "EXACT_IDENTIFIER",
       "evidence_detail": "exact_module_filename:AuslanderReiten.lean"
+    },
+    {
+      "source": "ComparatorChallenge::BSD.lean",
+      "target": "FormalConjectureCandidate::FormalConjectures/Millennium/BSD.lean",
+      "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
+      "evidence_category": "EXACT_IDENTIFIER",
+      "evidence_detail": "exact_module_filename:BSD.lean"
     },
     {
       "source": "ComparatorChallenge::BackwardIntertwiners.lean",
@@ -17753,8 +17895,8 @@
       "source": "ComparatorChallenge::FourExponentials.lean",
       "target": "FormalConjectureCandidate::FormalConjectures/Wikipedia/Exponentials.lean",
       "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
-      "evidence_category": "EXACT_IDENTIFIER",
-      "evidence_detail": "exact_lean_decl:four_exponentials_conjecture+exact_lean_decl:two_pow_three_pow_transcendental"
+      "evidence_category": "NORMALIZED_STEM_CANDIDATE",
+      "evidence_detail": "distinctive_conjecture_stem:exponentials"
     },
     {
       "source": "ComparatorChallenge::FourRowPermanent.lean",
@@ -17783,6 +17925,13 @@
       "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
       "evidence_category": "UNRESOLVED",
       "evidence_detail": "no_exact_or_normalized_stem_match_in_fc_tree"
+    },
+    {
+      "source": "ComparatorChallenge::FunctionFieldBSD.lean",
+      "target": "FormalConjectureCandidate::FormalConjectures/Millennium/BSD.lean",
+      "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
+      "evidence_category": "NORMALIZED_STEM_CANDIDATE",
+      "evidence_detail": "distinctive_conjecture_stem:bsd"
     },
     {
       "source": "ComparatorChallenge::GammaPassage.lean",
@@ -19122,6 +19271,20 @@
       "evidence_detail": "normalized_stripped_stem:seymoursecondneighborhood"
     },
     {
+      "source": "ComparatorChallenge::ShaAV.lean",
+      "target": "FormalConjectureCandidate::UNRESOLVED",
+      "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
+      "evidence_category": "UNRESOLVED",
+      "evidence_detail": "no_exact_or_normalized_stem_match_in_fc_tree"
+    },
+    {
+      "source": "ComparatorChallenge::ShaFiniteness.lean",
+      "target": "FormalConjectureCandidate::UNRESOLVED",
+      "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
+      "evidence_category": "UNRESOLVED",
+      "evidence_detail": "no_exact_or_normalized_stem_match_in_fc_tree"
+    },
+    {
       "source": "ComparatorChallenge::SharpCAT0Filling.lean",
       "target": "FormalConjectureCandidate::UNRESOLVED",
       "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
@@ -19494,6 +19657,13 @@
     },
     {
       "source": "ComparatorChallenge::TamingCompatibility.lean",
+      "target": "FormalConjectureCandidate::UNRESOLVED",
+      "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
+      "evidence_category": "UNRESOLVED",
+      "evidence_detail": "no_exact_or_normalized_stem_match_in_fc_tree"
+    },
+    {
+      "source": "ComparatorChallenge::TateDivisorsSurface.lean",
       "target": "FormalConjectureCandidate::UNRESOLVED",
       "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
       "evidence_category": "UNRESOLVED",
@@ -19875,7 +20045,7 @@
       "target": "FormalConjectureCandidate::FormalConjectures/Paper/ZagierMZV.lean",
       "edge_type": "ComparatorChallenge->FormalConjectureCandidate",
       "evidence_category": "EXACT_IDENTIFIER",
-      "evidence_detail": "exact_module_filename:ZagierMZV.lean+exact_lean_decl:AdmissibleIndex+exact_lean_decl:multiZeta+exact_lean_decl:mzvSetOfWeight+exact_lean_decl:mzvSpanOfWeight+exact_lean_decl:zagierDim+exact_lean_decl:zagier_conjecture"
+      "evidence_detail": "exact_module_filename:ZagierMZV.lean"
     }
   ]
 }

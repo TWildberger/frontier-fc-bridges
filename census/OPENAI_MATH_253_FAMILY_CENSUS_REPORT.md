@@ -1,43 +1,43 @@
-# `openai/math` 253-Family Typed Provenance & Scope-Divergence Census
+# `openai/math` 254-Family Typed Provenance & Scope-Divergence Census
 
 ## 1. Pinned Snapshot Digests & Dynamic Corpus Totals
 
 | Artifact / Counter | Value / Digest |
 | :--- | :--- |
-| `openai/math` Git tree SHA (`truncated=True`) | `d8a83e95f2784780115951f4e26343f0de305676` (`55054` entries) |
-| `openai_math_tree.json` SHA-256 | `a82d9736300d68d856dbcff1047d624e84e21f1b1f034d714312dbaf68a9ba0e` |
-| `lean/docs/*.md` composite manifest SHA-256 | `066cb7b4d1074e7b80e2c07e8abcabab234841d2649fbd43a035e0bd5fc85574` |
-| `google-deepmind/formal-conjectures` Git tree SHA | `03130077df83b7682951510be104c24549272283` (`2595` `.lean` files; `2286` under `FormalConjectures/`) |
-| `fc_tree.json` SHA-256 | `3dbcfbe2f884d4313d0a6dfb4d9c94c0468c0d3c8b7682b1a8c3d993223ca792` |
+| `openai/math` Git tree SHA (`truncated=True`) | `25d68c071b4859f800ddbe07a3d51f37830104d2` (`54999` entries) |
+| `openai_math_tree.json` SHA-256 | `925a06b019168343d143c354c74c0bd31837351e93d09c21335ca8fd15764e42` |
+| `lean/docs/*.md` composite manifest SHA-256 | `c88c71a0efb4cb311026d2ef48f6cacc7e73001af928b48f75811487975e431c` |
+| `google-deepmind/formal-conjectures` Git tree SHA | `70ff9daba9339d32f1b828ba453acad1ed4defbb` (`2648` `.lean` files; `2338` under `FormalConjectures/`) |
+| `fc_tree.json` SHA-256 | `8766c7b1721409f6f2ccdffd461a10eb2691cc2ac8fa27739b13d3392cd0e2d5` |
 | `TheJustinSunPrize/awards` Git tree SHA | `f6ef7124a8569d2549c2614c6cf64e8da9b32d5e` (`65` blob files) |
 | `jsp_tree.json` SHA-256 | `28472fb5a58bfce522069cbcdfa7b0ee41cd7551cedc8d4f4e62bfa492fed541` |
-| Formalized family scope docs (`lean/docs/*.md`) | **253** (spanning `003.md` .. `385.md`; **132** family IDs in `001..385` have no `lean/docs/*.md`) |
-| `lean/ComparatorChallenges/**/*.lean` files in tree | **717** (`457` top-level `.lean` + `260` inside `HodgeConjectureCMAbelianVarieties/`) |
-| Logical `ComparatorChallenges` targets | **458** (`455` linked from `lean/docs/*.md`; **3** orphan targets unlinked by any doc: `MatrixFields.lean, SmoothPoincareClearing.lean, YamabeFamily.lean`) |
-| Accompanying preprints linked in `lean/docs/*.md` | **377** unique preprints (`381` `(Document, Preprint)` edges across `382` markdown links) |
+| Formalized family scope docs (`lean/docs/*.md`) | **254** (spanning `003.md` .. `386.md`; **132** family IDs in `001..386` have no `lean/docs/*.md`) |
+| `lean/ComparatorChallenges/**/*.lean` files in tree | **722** (`462` top-level `.lean` + `260` inside `HodgeConjectureCMAbelianVarieties/`) |
+| Logical `ComparatorChallenges` targets | **463** (`460` linked from `lean/docs/*.md`; **3** orphan targets unlinked by any doc: `MatrixFields.lean, SmoothPoincareClearing.lean, YamabeFamily.lean`) |
+| Accompanying preprints linked in `lean/docs/*.md` | **381** unique preprints (`385` `(Document, Preprint)` edges across `386` markdown links) |
 
 ## 2. Typed Provenance Graph (`EvidenceCategory` Breakdown)
 
 | Edge Type | `EXACT_IDENTIFIER` | `EXPLICIT_MARKDOWN_LINK` | `NORMALIZED_STEM_CANDIDATE` | `UNRESOLVED` | Total |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `Document->Preprint` | 0 | 381 | 0 | 0 | **381** |
-| `Document->ComparatorChallenge` | 0 | 460 | 0 | 3 | **463** |
-| `ComparatorChallenge->FormalConjectureCandidate` | 11 | 0 | 43 | 409 | **463** |
-| **Total Provenance Edges** | **11** | **841** | **43** | **412** | **1307** |
+| `Document->Preprint` | 0 | 385 | 0 | 0 | **385** |
+| `Document->ComparatorChallenge` | 0 | 465 | 0 | 3 | **468** |
+| `ComparatorChallenge->FormalConjectureCandidate` | 10 | 0 | 45 | 413 | **468** |
+| **Total Provenance Edges** | **10** | **850** | **45** | **416** | **1321** |
 
 ## 3. Primary Scope-Classification & Preprint Coverage Accounting
 
 | Scope Classification Bucket | Family Count | Description |
 | :--- | ---: | :--- |
 | `EXPLICIT_PROOF_PATH_DIVERGENCE` | **2** | Scope prose explicitly states the Lean proof differs from the accompanying paper proof(s) (`381.md`, `385.md`; both also leave companion preprints uncovered). |
-| `PARTIAL_PREPRINT_COVERAGE` | **36** | Multi-preprint families (`>= 2` preprints, non-divergent) with explicit non-coverage or bounded-corollary selection clauses (`8` strict non-coverage + `30` corollary-selection, excluding `381.md`/`385.md`). |
+| `PARTIAL_PREPRINT_COVERAGE` | **37** | Multi-preprint families (`>= 2` preprints, non-divergent) with explicit non-coverage or bounded-corollary selection clauses (`8` strict non-coverage + `31` corollary-selection, excluding `381.md`/`385.md`). |
 | `FULL_STATED_SCOPE` | **215** | Linked Comparator statements cover all accompanying preprint targets (`156` without exclusions; `59` single-preprint docs noting omitted secondary corollaries or weaker bounds). |
 | `MISSING_COMPARATOR_LINK` | **0** | Docs lacking a valid `ComparatorChallenges/*.lean` target (`0` forward doc failures; `3` reverse orphan `.lean` files in `ComparatorChallenges/`). |
 
 ### Covered vs. Uncovered Preprint Accounting Across All Formalized Families
 
-- **Edge-level `(Document, Preprint)` pairs (`381` total):** **`197`** full-scope covered, **`172`** comparator-linked with explicit theorem/corollary scope exclusions, and **`12`** whole companion preprints with zero dedicated Comparator target in that family.
-- **Unique repository preprints (`377` unique slugs across `253` docs):** **`197`** full-scope covered, **`168`** comparator-linked with scope exclusions, and **`12`** uncovered companion preprints.
+- **Edge-level `(Document, Preprint)` pairs (`385` total):** **`197`** full-scope covered, **`176`** comparator-linked with explicit theorem/corollary scope exclusions, and **`12`** whole companion preprints with zero dedicated Comparator target in that family.
+- **Unique repository preprints (`381` unique slugs across `254` docs):** **`197`** full-scope covered, **`172`** comparator-linked with scope exclusions, and **`12`** uncovered companion preprints.
 
 ## 4. Verbatim `EXPLICIT_PROOF_PATH_DIVERGENCE` Disclosures
 
@@ -112,6 +112,7 @@
 | `331.md` | Reflexive midpoint convexity and diamond distortion | 7 | 7 | "These retain their stated support, head, and tail hypotheses; the remaining auxiliary assertions of the paper are outside this scope." |
 | `350.md` | Yau’s nodal bounds: surfaces and higher dimensions | 3 | 3 | "The known lower bound is not part of this selected statement." |
 | `376.md` | Universal computation in forced Navier–Stokes flows | 4 | 6 | "The paper's fixed-particle halting detector and its reciprocal maps on solid boxes are outside its scope." |
+| `386.md` | The Birch and Swinnerton-Dyer rank conjecture and Tate–Shafarevich groups | 4 | 5 | "The third paper’s extension to higher symmetric powers is not part of this formalization." <br> "The fourth paper’s extension to smooth proper varieties of arbitrary dimension over finitely generated fields of positive characteristic is outside this scope." |
 
 ### 5.4 Notable Single-Preprint Theorem-Strength Gaps (`DOES_NOT_ESTABLISH_MAIN` / `DOES_NOT_STATE` / `DOES_NOT_COVER`)
 
@@ -131,9 +132,9 @@
 
 | `openai/math` Doc(s) | `ComparatorChallenges` Target | `FormalConjectures` Path | Evidence Category | Evidence Detail |
 | :--- | :--- | :--- | :--- | :--- |
-| `382.md` | `AlgebraicIndependenceEPi.lean` | `FormalConjectures/Wikipedia/Irrational.lean` | `EXACT_IDENTIFIER` | `exact_lean_decl:algebraicIndependent_e_pi` |
 | `076.md` | `AsymptoticallyMinimalLittlewood.lean` | `FormalConjectures/Wikipedia/LittlewoodConjecture.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:littlewood` |
 | `199.md` | `AuslanderReiten.lean` | `FormalConjectures/Paper/AuslanderReiten.lean` | `EXACT_IDENTIFIER` | `exact_module_filename:AuslanderReiten.lean` |
+| `386.md` | `BSD.lean` | `FormalConjectures/Millennium/BSD.lean` | `EXACT_IDENTIFIER` | `exact_module_filename:BSD.lean` |
 | `385.md` | `Beal.lean` | `FormalConjectures/Wikipedia/BealConjecture.lean` | `NORMALIZED_STEM_CANDIDATE` | `normalized_stripped_stem:beal` |
 | `250.md` | `BooneHigman.lean` | `FormalConjectures/Wikipedia/BooneHigmanConjecture.lean` | `NORMALIZED_STEM_CANDIDATE` | `normalized_stripped_stem:boonehigman` |
 | `156.md` | `BorsukNine.lean` | `FormalConjectures/Wikipedia/BorsukConjecture.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:borsuk` |
@@ -154,7 +155,8 @@
 | `073.md` | `FalconerAllDimensions.lean` | `FormalConjectures/Wikipedia/Falconer.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:falconer` |
 | `385.md` | `FermatLastTheorem.lean` | `FormalConjectures/Wikipedia/Fermat.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:fermat` |
 | `376.md` | `ForcedNavierStokesComputation.lean` | `FormalConjectures/Millennium/NavierStokes.lean` | `NORMALIZED_STEM_CANDIDATE` | `multi_token_subset:navier_stokes` |
-| `382.md` | `FourExponentials.lean` | `FormalConjectures/Wikipedia/Exponentials.lean` | `EXACT_IDENTIFIER` | `exact_lean_decl:four_exponentials_conjecture+exact_lean_decl:two_pow_three_pow_transcendental` |
+| `382.md` | `FourExponentials.lean` | `FormalConjectures/Wikipedia/Exponentials.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:exponentials` |
+| `386.md` | `FunctionFieldBSD.lean` | `FormalConjectures/Millennium/BSD.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:bsd` |
 | `266.md` | `HadamardCubeFiber.lean` | `FormalConjectures/Wikipedia/Hadamard.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:hadamard` |
 | `369.md` | `HotSpots.lean` | `FormalConjectures/Paper/HotSpots.lean` | `EXACT_IDENTIFIER` | `exact_module_filename:HotSpots.lean` |
 | `197.md` | `KaplanskyDirectFiniteness.lean` | `FormalConjectures/Wikipedia/Kaplansky.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:kaplansky` |
@@ -184,4 +186,4 @@
 | `UNLINKED_ORPHAN` | `SmoothPoincareClearing.lean` | `FormalConjectures/Millennium/Poincare.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:poincare` |
 | `379.md` | `Sunflower.lean` | `FormalConjectures/Wikipedia/ErdosRadoSunflowerConjecture.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_comparator_stem:sunflower` |
 | `382.md` | `TranscendentalExpExp.lean` | `FormalConjectures/Wikipedia/Transcendental.lean` | `NORMALIZED_STEM_CANDIDATE` | `distinctive_conjecture_stem:transcendental` |
-| `382.md` | `ZagierMZV.lean` | `FormalConjectures/Paper/ZagierMZV.lean` | `EXACT_IDENTIFIER` | `exact_module_filename:ZagierMZV.lean+exact_lean_decl:AdmissibleIndex+exact_lean_decl:multiZeta+exact_lean_decl:mzvSetOfWeight+exact_lean_decl:mzvSpanOfWeight+exact_lean_decl:zagierDim+exact_lean_decl:zagier_conjecture` |
+| `382.md` | `ZagierMZV.lean` | `FormalConjectures/Paper/ZagierMZV.lean` | `EXACT_IDENTIFIER` | `exact_module_filename:ZagierMZV.lean` |

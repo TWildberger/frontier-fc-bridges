@@ -41,6 +41,7 @@ EXPECTED_BRIDGE_MODULES: Tuple[str, ...] = (
     "CrossLabGRHBridge.lean",
     "HexagonDixmierJacobianPoissonBridge.lean",
     "HexagonSelbergGRHBoundaryBridge.lean",
+    "OpenAIBSDBridge.lean",
     "OpenAIErdosSpecBridges.lean",
     "OpenAISchanuelAndZetaBridge.lean",
     "OpenAISchanuelConditional.lean",
@@ -290,10 +291,10 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
             check=False,
         )
         self.assertEqual(verify_proc.returncode, 0, msg=verify_proc.stderr)
-        self.assertIn("Verified committed census artifacts: 253 docs", verify_proc.stdout)
+        self.assertIn("Verified committed census artifacts: 254 docs", verify_proc.stdout)
 
     # ------------------------------------------------------------------
-    # 3. Committed 253-Family Census JSON & Markdown Parity Tests
+    # 3. Committed 254-Family Census JSON & Markdown Parity Tests
     # ------------------------------------------------------------------
 
     def test_committed_snapshot_sha256_digests_are_valid_hex64(self) -> None:
@@ -307,22 +308,22 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         ):
             self.assertRegex(dig[key], hex64)
 
-    def test_committed_scope_classifications_partition_all_253_formalized_families(self) -> None:
+    def test_committed_scope_classifications_partition_all_254_formalized_families(self) -> None:
         n_docs = self.summary["snapshot_counts"]["formalized_family_docs"]
-        self.assertEqual(n_docs, 253)
+        self.assertEqual(n_docs, 254)
         self.assertEqual(len(self.summary["families"]), n_docs)
         sc_counts = self.summary["scope_classification_counts"]
         self.assertEqual(set(sc_counts.keys()), set(census.SCOPE_CLASSIFICATIONS))
         self.assertEqual(sum(sc_counts.values()), n_docs)
         self.assertEqual(sc_counts["EXPLICIT_PROOF_PATH_DIVERGENCE"], 2)
-        self.assertEqual(sc_counts["PARTIAL_PREPRINT_COVERAGE"], 36)
+        self.assertEqual(sc_counts["PARTIAL_PREPRINT_COVERAGE"], 37)
         self.assertEqual(sc_counts["FULL_STATED_SCOPE"], 215)
         self.assertEqual(sc_counts["MISSING_COMPARATOR_LINK"], 0)
 
-    def test_committed_comparator_717_file_decomposition_conservation_law(self) -> None:
+    def test_committed_comparator_722_file_decomposition_conservation_law(self) -> None:
         cnt = self.summary["snapshot_counts"]
-        self.assertEqual(cnt["comparator_challenge_lean_files_total"], 717)
-        self.assertEqual(cnt["comparator_top_level_lean_files"], 457)
+        self.assertEqual(cnt["comparator_challenge_lean_files_total"], 722)
+        self.assertEqual(cnt["comparator_top_level_lean_files"], 462)
         self.assertEqual(cnt["comparator_subdir_lean_files"], 260)
         self.assertEqual(
             cnt["comparator_top_level_lean_files"] + cnt["comparator_subdir_lean_files"],
@@ -439,15 +440,8 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         )
         self.assertIn(
             (
-                "ComparatorChallenge::AlgebraicIndependenceEPi.lean",
-                "FormalConjectureCandidate::FormalConjectures/Wikipedia/Irrational.lean",
-            ),
-            exact_pairs,
-        )
-        self.assertIn(
-            (
-                "ComparatorChallenge::FourExponentials.lean",
-                "FormalConjectureCandidate::FormalConjectures/Wikipedia/Exponentials.lean",
+                "ComparatorChallenge::BSD.lean",
+                "FormalConjectureCandidate::FormalConjectures/Millennium/BSD.lean",
             ),
             exact_pairs,
         )
@@ -455,6 +449,13 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
             (
                 "ComparatorChallenge::Beal.lean",
                 "FormalConjectureCandidate::FormalConjectures/Wikipedia/BealConjecture.lean",
+            ),
+            stem_pairs,
+        )
+        self.assertIn(
+            (
+                "ComparatorChallenge::FunctionFieldBSD.lean",
+                "FormalConjectureCandidate::FormalConjectures/Millennium/BSD.lean",
             ),
             stem_pairs,
         )
@@ -570,6 +571,33 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         for ns, thm in required_theorems:
             self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
             self.assertIn(f"#print axioms {ns}.{thm}", src)
+
+    def test_openai_bsd_bridge_exports_strong_residual_vacuity_and_millennium_theorems(
+        self,
+    ) -> None:
+        src = (REPO_ROOT / "OpenAIBSDBridge.lean").read_text(encoding="utf-8")
+        required_theorems = (
+            "hasAnalyticContinuation_imp_hasMeromorphicContinuation",
+            "unpinned_existential_L_vacuous_witness",
+            "hasMeromorphicContinuation_unique",
+            "hasMeromorphicContinuation_order_and_trailingCoeff_eq",
+            "weakBSD_imp_exists_hasMeromorphicContinuation",
+            "strongBSDWith_iff_leadingCoefficientResidual_of_weakBSD_of_finiteSha",
+            "weakBSD_tendsto_trailingCoeff_and_ne_zero",
+            "cardinal_rank_nat_imp_finrank_eq",
+            "picard_nontrivial_of_nonCoboundary_pair",
+            "picard_punit_collapse_iff_all_coboundary",
+            "adic_punit_vacuity_when_levels_zero",
+            "adic_nontrivial_of_compatible_nonzero_thread",
+            "hodge_generator_two_spans_over_rat",
+            "hodge_empty_cycles_refutes_nontrivial_filtration",
+            "hodgeSpan_of_cycles_le_and_finrank_eq",
+            "not_spectralMassGapWitness_on_oneDim_vacuum",
+            "variational_subspace_gap_100_falsified_by_hidden_mode",
+        )
+        for thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms OpenAIBSDBridge.{thm}", src)
 
     def test_anthropic_lattice_spec_bridge_exports_pqc_obligations(self) -> None:
         src = (REPO_ROOT / "AnthropicLatticeSpecBridge.lean").read_text(encoding="utf-8")
@@ -729,6 +757,33 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
             self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
             self.assertIn(f"#print axioms {ns}.{thm}", src)
 
+    def test_openai_bsd_bridge_exports_strong_residual_vacuity_and_millennium_theorems(
+        self,
+    ) -> None:
+        src = (REPO_ROOT / "OpenAIBSDBridge.lean").read_text(encoding="utf-8")
+        required_theorems = (
+            "hasAnalyticContinuation_imp_hasMeromorphicContinuation",
+            "unpinned_existential_L_vacuous_witness",
+            "hasMeromorphicContinuation_unique",
+            "hasMeromorphicContinuation_order_and_trailingCoeff_eq",
+            "weakBSD_imp_exists_hasMeromorphicContinuation",
+            "strongBSDWith_iff_leadingCoefficientResidual_of_weakBSD_of_finiteSha",
+            "weakBSD_tendsto_trailingCoeff_and_ne_zero",
+            "cardinal_rank_nat_imp_finrank_eq",
+            "picard_nontrivial_of_nonCoboundary_pair",
+            "picard_punit_collapse_iff_all_coboundary",
+            "adic_punit_vacuity_when_levels_zero",
+            "adic_nontrivial_of_compatible_nonzero_thread",
+            "hodge_generator_two_spans_over_rat",
+            "hodge_empty_cycles_refutes_nontrivial_filtration",
+            "hodgeSpan_of_cycles_le_and_finrank_eq",
+            "not_spectralMassGapWitness_on_oneDim_vacuum",
+            "variational_subspace_gap_100_falsified_by_hidden_mode",
+        )
+        for thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms OpenAIBSDBridge.{thm}", src)
+
     def test_hexagon_dixmier_jacobian_poisson_bridge_exports_cotangent_and_obstruction_theorems(
         self,
     ) -> None:
@@ -813,6 +868,33 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
             self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
             self.assertIn(f"#print axioms {ns}.{thm}", src)
 
+    def test_openai_bsd_bridge_exports_strong_residual_vacuity_and_millennium_theorems(
+        self,
+    ) -> None:
+        src = (REPO_ROOT / "OpenAIBSDBridge.lean").read_text(encoding="utf-8")
+        required_theorems = (
+            "hasAnalyticContinuation_imp_hasMeromorphicContinuation",
+            "unpinned_existential_L_vacuous_witness",
+            "hasMeromorphicContinuation_unique",
+            "hasMeromorphicContinuation_order_and_trailingCoeff_eq",
+            "weakBSD_imp_exists_hasMeromorphicContinuation",
+            "strongBSDWith_iff_leadingCoefficientResidual_of_weakBSD_of_finiteSha",
+            "weakBSD_tendsto_trailingCoeff_and_ne_zero",
+            "cardinal_rank_nat_imp_finrank_eq",
+            "picard_nontrivial_of_nonCoboundary_pair",
+            "picard_punit_collapse_iff_all_coboundary",
+            "adic_punit_vacuity_when_levels_zero",
+            "adic_nontrivial_of_compatible_nonzero_thread",
+            "hodge_generator_two_spans_over_rat",
+            "hodge_empty_cycles_refutes_nontrivial_filtration",
+            "hodgeSpan_of_cycles_le_and_finrank_eq",
+            "not_spectralMassGapWitness_on_oneDim_vacuum",
+            "variational_subspace_gap_100_falsified_by_hidden_mode",
+        )
+        for thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms OpenAIBSDBridge.{thm}", src)
+
     def test_openai_erdos_spec_bridges_exports_all_six_problem_theorems(self) -> None:
         src = (REPO_ROOT / "OpenAIErdosSpecBridges.lean").read_text(encoding="utf-8")
         self.assertIn("def abcFactorialCutoff (K D : ℕ) : ℕ :=", src)
@@ -843,6 +925,33 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         for ns, thm in required_theorems:
             self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
             self.assertIn(f"#print axioms {ns}.{thm}", src)
+
+    def test_openai_bsd_bridge_exports_strong_residual_vacuity_and_millennium_theorems(
+        self,
+    ) -> None:
+        src = (REPO_ROOT / "OpenAIBSDBridge.lean").read_text(encoding="utf-8")
+        required_theorems = (
+            "hasAnalyticContinuation_imp_hasMeromorphicContinuation",
+            "unpinned_existential_L_vacuous_witness",
+            "hasMeromorphicContinuation_unique",
+            "hasMeromorphicContinuation_order_and_trailingCoeff_eq",
+            "weakBSD_imp_exists_hasMeromorphicContinuation",
+            "strongBSDWith_iff_leadingCoefficientResidual_of_weakBSD_of_finiteSha",
+            "weakBSD_tendsto_trailingCoeff_and_ne_zero",
+            "cardinal_rank_nat_imp_finrank_eq",
+            "picard_nontrivial_of_nonCoboundary_pair",
+            "picard_punit_collapse_iff_all_coboundary",
+            "adic_punit_vacuity_when_levels_zero",
+            "adic_nontrivial_of_compatible_nonzero_thread",
+            "hodge_generator_two_spans_over_rat",
+            "hodge_empty_cycles_refutes_nontrivial_filtration",
+            "hodgeSpan_of_cycles_le_and_finrank_eq",
+            "not_spectralMassGapWitness_on_oneDim_vacuum",
+            "variational_subspace_gap_100_falsified_by_hidden_mode",
+        )
+        for thm in required_theorems:
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms OpenAIBSDBridge.{thm}", src)
 
     def test_bridges_sha256_matches_all_five_lean_files_exactly(self) -> None:
         self.assertTrue(BRIDGES_SHA256_PATH.is_file())
