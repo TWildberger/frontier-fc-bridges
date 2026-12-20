@@ -41,6 +41,8 @@ EXPECTED_BRIDGE_MODULES: Tuple[str, ...] = (
     "CrossLabGRHBridge.lean",
     "HexagonDixmierJacobianPoissonBridge.lean",
     "HexagonSelbergGRHBoundaryBridge.lean",
+    "LogRelaxOomBridge.lean",
+    "MillenniumHodgeAndYMSpec.lean",
     "OpenAIBSDBridge.lean",
     "OpenAIErdosSpecBridges.lean",
     "OpenAISchanuelAndZetaBridge.lean",
@@ -952,6 +954,53 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         for thm in required_theorems:
             self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
             self.assertIn(f"#print axioms OpenAIBSDBridge.{thm}", src)
+
+    def test_log_relax_oom_and_millennium_hodge_ym_spec_bridges_export_core_theorems(
+        self,
+    ) -> None:
+        oom_src = (REPO_ROOT / "LogRelaxOomBridge.lean").read_text(encoding="utf-8")
+        for thm in (
+            "clogCert_of_pos",
+            "clog_mul_le",
+            "clog_pow_le",
+            "clog_add_le",
+            "clog_add_le_of_pos_sum",
+            "clog_pow_strict_ineq_witness",
+            "qp_le_iff",
+            "qp_compare_dyadic",
+            "cPow_eq",
+            "regression_million_exponent_le",
+            "regression_million_exponent_strict",
+            "value_vs_log_overlap_separation",
+            "eventually_dyadic_affine",
+            "eventuallyLT_dyadic_affine",
+            "regression_eventual_exponential",
+        ):
+            self.assertRegex(oom_src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms LogRelaxOomBridge.{thm}", oom_src)
+        self.assertIn("#print axioms LogRelaxOomBridge.OomExpr.evalBox_sound", oom_src)
+
+        mil_src = (REPO_ROOT / "MillenniumHodgeAndYMSpec.lean").read_text(encoding="utf-8")
+        for thm in (
+            "identity_iff_two_containments",
+            "identity_of_one_generator",
+            "identity_of_hodge_eq_bot",
+            "abstract_universal_hodge_false",
+            "spanned_identity_true",
+            "non_saturated_lattice_obstruction",
+            "withBot_empty_coniveau_sound_vs_nat_collapse",
+            "su2_neg_one_mem_and_central_ne_one",
+            "pr7636_ope_blueCard_ascription_vs_natCast_collapse",
+            "pr7636_logFree_ope_forces_zero_anomalous_exponent",
+        ):
+            self.assertRegex(mil_src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms MillenniumHodgeAndYMSpec.{thm}", mil_src)
+        self.assertIn(
+            "#print axioms MillenniumHodgeAndYMSpec.GapFormDatum.excitation_energy_pos", mil_src
+        )
+        self.assertIn(
+            "#print axioms MillenniumHodgeAndYMSpec.GapFormDatum.no_zero_energy_excitation", mil_src
+        )
 
     def test_bridges_sha256_matches_all_five_lean_files_exactly(self) -> None:
         self.assertTrue(BRIDGES_SHA256_PATH.is_file())

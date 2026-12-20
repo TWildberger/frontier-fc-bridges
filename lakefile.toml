@@ -8,6 +8,8 @@ defaultTargets = [
   "CrossLabGRHBridge",
   "HexagonDixmierJacobianPoissonBridge",
   "HexagonSelbergGRHBoundaryBridge",
+  "LogRelaxOomBridge",
+  "MillenniumHodgeAndYMSpec",
   "OpenAIBSDBridge",
   "OpenAIErdosSpecBridges",
   "OpenAISchanuelAndZetaBridge",
@@ -65,3 +67,11 @@ roots = ["OpenAISchanuelAndZetaBridge"]
 [[lean_lib]]
 name = "OpenAISchanuelConditional"
 roots = ["OpenAISchanuelConditional"]
+
+[[lean_lib]]
+name = "LogRelaxOomBridge"
+roots = ["LogRelaxOomBridge"]
+
+[[lean_lib]]
+name = "MillenniumHodgeAndYMSpec"
+roots = ["MillenniumHodgeAndYMSpec"]
