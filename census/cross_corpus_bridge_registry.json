@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "https://github.com/TWildberger/frontier-fc-bridges",
+  "companion_semantic_auditor": "https://github.com/TWildberger/lean-spec-audit",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "module_count": 15,
+  "upstream_corpora": [
+    {
+      "corpus_id": "lsernau-abc-lean",
+      "repo": "https://github.com/lsernau/abc-lean",
+      "pinned_rev": "6b1a33c1a32933e35fb9584b09ac00f74f4eea16",
+      "statements_sha": "37e5490fa1d03cb4e847a11989592d14be463f4f",
+      "statement_count": 287,
+      "bridge_modules": [
+        "SernauAbcAndAlpogeFCBridge.lean"
+      ],
+      "external_companion_bridges": [
+        "https://github.com/TWildberger/erdos-373-abc-bridge",
+        "https://github.com/TWildberger/skolem-spec-bridge"
+      ]
+    },
+    {
+      "corpus_id": "lsernau-grh-lean",
+      "repo": "https://github.com/lsernau/grh-lean",
+      "bridge_modules": [
+        "CrossLabGRHBridge.lean",
+        "HexagonSelbergGRHBoundaryBridge.lean"
+      ]
+    },
+    {
+      "corpus_id": "alpoge-anon-claude",
+      "repo": "https://github.com/AndrewVSutherland/alpoge-anon-claude",
+      "preserved_prs": [1, 2, 5],
+      "bridge_modules": [
+        "SernauAbcAndAlpogeFCBridge.lean",
+        "CrossLabGRHBridge.lean",
+        "OpenAIErdosSpecBridges.lean"
+      ],
+      "external_companion_bridges": [
+        "https://github.com/TWildberger/alpoge-fc-bridges",
+        "https://github.com/TWildberger/erdos-373-abc-bridge",
+        "https://github.com/TWildberger/skolem-spec-bridge"
+      ]
+    },
+    {
+      "corpus_id": "openai-math",
+      "repo": "https://github.com/openai/math",
+      "pinned_rev": "25d68c071b4859f800ddbe07a3d51f37830104d2",
+      "family_count": 254,
+      "comparator_challenge_files": 722,
+      "bridge_modules": [
+        "OpenAISchanuelAndZetaBridge.lean",
+        "OpenAISchanuelConditional.lean",
+        "OpenAIErdosSpecBridges.lean",
+        "OpenAIBSDBridge.lean",
+        "LogRelaxOomBridge.lean",
+        "CrossLabGRHBridge.lean",
+        "Wave8DistributionAndFieldSpecBridge.lean"
+      ]
+    },
+    {
+      "corpus_id": "anthropics-formal-math",
+      "repo": "https://github.com/anthropics/formal-math",
+      "pinned_rev": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+      "package_count": 6,
+      "bridge_modules": [
+        "AnthropicZeta23Bridge.lean",
+        "AnthropicISPBridge.lean",
+        "AnthropicComplexityBridge.lean",
+        "AnthropicLatticeSpecBridge.lean",
+        "Wave8DistributionAndFieldSpecBridge.lean"
+      ]
+    },
+    {
+      "corpus_id": "google-deepmind-formal-papers-and-hexagon",
+      "repo": "https://github.com/google-deepmind/formal-papers",
+      "pinned_rev": "6fbdced1be1cb1154052f19f5ca64052e32dc819",
+      "bridge_modules": [
+        "CrossLabGRHBridge.lean",
+        "HexagonSelbergGRHBoundaryBridge.lean",
+        "HexagonDixmierJacobianPoissonBridge.lean"
+      ],
+      "external_companion_bridges": [
+        "https://github.com/TWildberger/formal-papers-megatheorem-audit"
+      ]
+    },
+    {
+      "corpus_id": "google-deepmind-formal-conjectures",
+      "repo": "https://github.com/google-deepmind/formal-conjectures",
+      "pinned_rev": "836bc68103eb087a7f5c480da2d3be9f6392c6ff",
+      "module_count": 2324,
+      "declaration_count": 8992,
+      "bridge_modules": [
+        "AnthropicComplexityBridge.lean",
+        "AnthropicISPBridge.lean",
+        "AnthropicLatticeSpecBridge.lean",
+        "AnthropicZeta23Bridge.lean",
+        "CrossLabGRHBridge.lean",
+        "HexagonDixmierJacobianPoissonBridge.lean",
+        "HexagonSelbergGRHBoundaryBridge.lean",
+        "LogRelaxOomBridge.lean",
+        "MillenniumHodgeAndYMSpec.lean",
+        "OpenAIBSDBridge.lean",
+        "OpenAIErdosSpecBridges.lean",
+        "OpenAISchanuelAndZetaBridge.lean",
+        "OpenAISchanuelConditional.lean",
+        "SernauAbcAndAlpogeFCBridge.lean",
+        "Wave8DistributionAndFieldSpecBridge.lean"
+      ]
+    }
+  ]
+}

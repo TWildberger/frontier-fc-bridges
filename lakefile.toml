@@ -14,6 +14,8 @@ defaultTargets = [
   "OpenAIErdosSpecBridges",
   "OpenAISchanuelAndZetaBridge",
   "OpenAISchanuelConditional",
+  "SernauAbcAndAlpogeFCBridge",
+  "Wave8DistributionAndFieldSpecBridge",
 ]
 
 [leanOptions]
@@ -75,3 +77,11 @@ roots = ["LogRelaxOomBridge"]
 [[lean_lib]]
 name = "MillenniumHodgeAndYMSpec"
 roots = ["MillenniumHodgeAndYMSpec"]
+
+[[lean_lib]]
+name = "SernauAbcAndAlpogeFCBridge"
+roots = ["SernauAbcAndAlpogeFCBridge"]
+
+[[lean_lib]]
+name = "Wave8DistributionAndFieldSpecBridge"
+roots = ["Wave8DistributionAndFieldSpecBridge"]

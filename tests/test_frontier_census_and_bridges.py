@@ -47,6 +47,8 @@ EXPECTED_BRIDGE_MODULES: Tuple[str, ...] = (
     "OpenAIErdosSpecBridges.lean",
     "OpenAISchanuelAndZetaBridge.lean",
     "OpenAISchanuelConditional.lean",
+    "SernauAbcAndAlpogeFCBridge.lean",
+    "Wave8DistributionAndFieldSpecBridge.lean",
 )
 
 SUMMARY_JSON_PATH = CENSUS_DIR / "openai_math_census_summary.json"
@@ -1001,6 +1003,81 @@ class TestFrontierCensusAndBridges(unittest.TestCase):
         self.assertIn(
             "#print axioms MillenniumHodgeAndYMSpec.GapFormDatum.no_zero_energy_excitation", mil_src
         )
+
+    def test_sernau_abc_and_alpoge_fc_bridge_exports_equivalences_and_pr_bridges(self) -> None:
+        src = (REPO_ROOT / "SernauAbcAndAlpogeFCBridge.lean").read_text(encoding="utf-8")
+        for thm in (
+            "mathlib_radical_eq_fc_radical",
+            "coprime_iff_pairwise_coprime_of_add_eq",
+            "sernau_abc_finite_iff_fc_abc",
+            "sernau_abc_iff_fc_lt_constant_mul",
+            "fc_abc_iff_fc_quality",
+            "sernau_abc_explicit_imp_sernau_abc",
+            "alpoge_abcInequalityRationals_imp_sernau_abc",
+            "hurwitz_reciprocal_sum_le",
+            "sernau_fermat_catalan_iff_fc_fermat_catalan",
+            "fc_fermatCatalan_of_sernau_abc",
+            "fc_fermatCatalan_explicit_le_of_alpoge",
+            "fc_darmon_granville_of_sernau_abc",
+            "fc_beal_above_bound_of_alpoge",
+            "sernau_erdos_szemeredi_iff_fc_erdos_52",
+            "erdos_szemeredi_empty_at_eps_two_false",
+            "fc_erdos_52_of_alpoge",
+            "fc_erdos_936_all_four_of_sernau_abc",
+            "fc_erdos_936_all_four_of_alpoge",
+            "sernau_erh_iff_fc_erh",
+            "sernau_erh_entire_imp_fc_erh",
+            "fc_hooleyHypothesis_of_fc_erh",
+            "fc_artin_all_four_of_sernau_erh_entire",
+            "sernau_not_cm_iff_alpoge_withoutCM",
+            "fc_serre_uniformity_above_of_sernau_rat",
+            "fc_serre_uniformity_of_sernau_rat",
+            "full_imp_hasFullTorsionAction",
+            "xDen_hasPrimitivePrimeDivisor_atTop_of_bound",
+            "eventually_hasPrimitivePrimeDivisor_of_goodPrimeSupport",
+            "fc_silverman_eds_primitive_prime_divisors_of_bound",
+        ):
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms SernauAbcAndAlpogeFCBridge.{thm}", src)
+
+    def test_wave8_distribution_and_field_spec_bridge_exports_all_14_countermodels(self) -> None:
+        src = (REPO_ROOT / "Wave8DistributionAndFieldSpecBridge.lean").read_text(encoding="utf-8")
+        for thm in (
+            "lwe_truncated_even_noise_broken_by_parity_distinguisher",
+            "lwe_bounded_noise_arora_ge_polynomial_annihilation_vs_unbounded",
+            "worst_case_to_average_case_quantifier_flip_collapse",
+            "promise_onTrueAnswers_vs_onAllAnswers_complement_collapse",
+            "eth_infinitely_often_vs_almost_everywhere_exponent_flip",
+            "word_ram_existential_register_width_bitpacking_collapse",
+            "word_ram_fixed_width_modular_wraparound_3sum_false_positive",
+            "existential_picard_bsd_carrier_unit_collapse_vs_faithful_obstruction",
+            "existential_circuit_semantics_smuggling_trivializes_depth_bound",
+            "frobenius_pointwise_function_collapse_vs_symbolic_polynomial_nonzero",
+            "finrank_and_enat_toNat_totalization_collapses_upper_bound_on_infinite_dim",
+            "unguarded_nat_sInf_and_sub_totalization_dual_truth_flips",
+            "matrix_fields_pointwise_f2_circuit_collapses_formal_polynomial_correctness",
+            "discrete_gaussian_zero_width_weighted_fallback_collapses_lwe_to_noiseless",
+        ):
+            self.assertRegex(src, re.compile(rf"^\s*theorem\s+{thm}\b", flags=re.MULTILINE))
+            self.assertIn(f"#print axioms Wave8DistributionAndFieldSpecBridge.{thm}", src)
+
+    def test_cross_corpus_bridge_registry_json_and_markdown_parity(self) -> None:
+        reg_md_path = REPO_ROOT / "CROSS_CORPUS_BRIDGE_REGISTRY.md"
+        reg_json_path = CENSUS_DIR / "cross_corpus_bridge_registry.json"
+        self.assertTrue(reg_md_path.is_file())
+        self.assertTrue(reg_json_path.is_file())
+        reg = json.loads(reg_json_path.read_text(encoding="utf-8"))
+        self.assertEqual(reg["toolchain"], "leanprover/lean4:v4.36.0")
+        self.assertEqual(reg["mathlib_rev"], "fc4f59e577feb1a4956671bc04ac18aaaf8cd842")
+        self.assertEqual(reg["module_count"], len(EXPECTED_BRIDGE_MODULES))
+        fc_entry = [c for c in reg["upstream_corpora"] if c["corpus_id"] == "google-deepmind-formal-conjectures"]
+        self.assertEqual(len(fc_entry), 1)
+        self.assertEqual(tuple(sorted(fc_entry[0]["bridge_modules"])), EXPECTED_BRIDGE_MODULES)
+        reg_md = reg_md_path.read_text(encoding="utf-8")
+        self.assertIn("lsernau/abc-lean", reg_md)
+        self.assertIn("SernauAbcAndAlpogeFCBridge.lean", reg_md)
+        self.assertIn("Wave8DistributionAndFieldSpecBridge.lean", reg_md)
+        self.assertIn("TWildberger/lean-spec-audit", reg_md)
 
     def test_bridges_sha256_matches_all_five_lean_files_exactly(self) -> None:
         self.assertTrue(BRIDGES_SHA256_PATH.is_file())

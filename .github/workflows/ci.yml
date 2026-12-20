@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build-bridges:
-    name: Build 13 Lean 4.36.0 cross-lab, Millennium, oom, BSD, and Hexagon specification bridges
+    name: Build 15 Lean 4.36.0 cross-corpus FormalConjectures and specification-audit bridges
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -29,7 +29,7 @@ jobs:
         run: |
           python3 census/openai_math_spec_census.py --verify-committed
           python3 -m unittest -v tests/test_frontier_census_and_bridges.py
-      - name: Fetch Mathlib cache and build all 13 bridge targets
+      - name: Fetch Mathlib cache and build all 15 bridge targets
         run: |
           lake exe cache get
           lake build AnthropicZeta23Bridge
@@ -45,3 +45,5 @@ jobs:
           lake build OpenAIErdosSpecBridges
           lake build OpenAISchanuelAndZetaBridge
           lake build OpenAISchanuelConditional
+          lake build SernauAbcAndAlpogeFCBridge
+          lake build Wave8DistributionAndFieldSpecBridge
